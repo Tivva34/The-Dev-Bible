@@ -42,6 +42,7 @@ function mergePracticeDeck(baseDeck, practiceDeck) {
       const mergedQuestion = {
         ...baseQuestion,
         ...practiceQuestion,
+        originalQuestion: baseQuestion.question,
       };
 
       if (baseQuestion.code !== undefined) {

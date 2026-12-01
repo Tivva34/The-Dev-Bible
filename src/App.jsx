@@ -154,6 +154,7 @@ export default function App() {
           />
         ) : (
           <ExampleList
+            key={activeLayout}
             activeLayout={activeLayout}
             activeSection={activeSection}
             activeFilter={activeLiveCodingFilter}

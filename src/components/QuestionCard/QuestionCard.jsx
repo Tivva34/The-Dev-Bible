@@ -193,7 +193,9 @@ function getFollowUps(entry, item, language = "en") {
 
     return [
       ...followUps,
-      ...(portfolioBackgroundMap[entry.question] || defaultFallback),
+      ...(portfolioBackgroundMap[entry.question] ||
+        portfolioBackgroundMap[entry.originalQuestion] ||
+        defaultFallback),
     ].slice(0, 4);
   }
 

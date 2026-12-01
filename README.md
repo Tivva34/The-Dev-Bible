@@ -1,64 +1,60 @@
 # The Dev Bible
 
-> An interactive frontend learning, practice, and technical interview preparation platform built with React and Vite.
+> An interactive developer handbook for learning programming concepts, practicing hands-on code, and preparing for technical interviews.
 
-The Dev Bible is designed to bridge the gap between understanding programming concepts, writing interactive code, and communicating architectural reasoning in technical developer interviews.
+Live site: [tivva34.github.io/The-Dev-Bible](https://tivva34.github.io/The-Dev-Bible/)
+
+The Dev Bible bridges the gap between understanding core concepts, writing interactive code, and clearly communicating architectural reasoning in technical developer interviews.
 
 ---
 
 ## 1. Project Overview
 
-The Dev Bible combines curated conceptual guides, hands-on coding challenges with a live in-browser preview, and step-by-step interview simulations in one coherent single-page application. 
+The Dev Bible combines curated conceptual guides, hands-on coding exercises with a live in-browser preview, and step-by-step interview simulations in one single-page application.
 
-The application is structured to help developers progress from understanding a concept to implementing it hands-on, and finally explaining the solution under interview-like conditions.
+From the start page, learners can choose a focus track (**Frontend**, **Fullstack / Backend**, **Practice**, or **Live Lab**), jump directly to specific sections, and track their progress locally in the browser.
 
-The platform provides complete bilingual support: **English** is the default language, with a full **Swedish** translation accessible seamlessly via the language toggle in the navigation header.
+The platform supports two global content perspectives and two languages:
+- **Interview Mode vs. Practice Mode**: Toggle between a candidate interview perspective (how to reason aloud in a live coding interview) and a textbook study perspective (objective explanations of how concepts and code work).
+- **Bilingual Support**: Full **English** (default) and **Swedish** support across UI labels, questions, follow-ups, explanations, and code comments.
 
 ---
 
 ## 2. Purpose and Philosophy
 
-Technical interviews and production engineering require more than memorizing algorithms:
-- **Conceptual Clarity**: Knowing *why* a particular pattern, hook, or data structure is chosen.
+Technical interviews and production engineering require more than memorizing syntax:
+- **Conceptual Clarity**: Knowing *why* a pattern, hook, or data structure is chosen.
 - **Implementation Skill**: Writing clean, modular code that handles edge cases, loading states, and user interactions.
-- **Technical Communication**: Articulating engineering tradeoffs, performance implications, and follow-up considerations clearly.
+- **Technical Communication**: Articulating engineering trade-offs, performance considerations, and follow-up improvements clearly.
 
-The Dev Bible reinforces all three aspects without requiring external servers, databases, or complex local setups.
+The Dev Bible supports all three without requiring external servers, databases, or accounts.
 
 ---
 
-## 3. Learn, Practice, and Interview
+## 3. Tracks and Learning Modes
 
-The platform provides three complementary learning experiences:
+### Start Page and Track Navigation
+- **Frontend**: Technical interview Q&As, background and project templates, and incremental live coding challenges across React, Vanilla JavaScript, Vue, and Angular.
+- **Fullstack / Backend**: APIs, authentication, CRUD flows, server validation, caching, database indexing, security, and fullstack architecture questions.
+- **Practice**: Targeted coding drills with hints and solution checks, plus 12 Code Fundamentals reference modules (loops, array methods, closures, event loop, immutability, TypeScript, Big-O / Map & Set, React hooks, and fetch).
+- **Live Lab**: Interactive in-browser sandbox exercises for logic and styling with an isolated live iframe preview.
 
-### Learn (Concepts & Fundamentals)
-Neutral, educational explanations and syntax reference cards covering core web technologies:
-- Vanilla JavaScript patterns (event loop, closures, array methods, DOM manipulation).
-- React mechanics (component lifecycles, hooks, effect cleanups, state immutability).
-- Web standards, semantic HTML, and responsive CSS architectures.
-
-### Practice (Interactive Exercises & Live Preview)
-Focused coding sandboxes where learners implement solutions directly in the browser:
-- **Live Preview Sandbox**: Multi-pane editors for JavaScript, HTML, and CSS with an isolated iframe rendering changes live.
-- **Targeted Syntax Drills**: Guided starter code with targeted goals, progressive hints, and solution comparison.
-- **State Preservation**: Retains work-in-progress code across resets and solution inspections.
-
-### Interview (Interview Simulation & Thinking Aloud)
-Realistic technical interview simulations modeling real hiring scenarios:
-- **Step-by-Step Requirements**: Challenges begin with an initial problem, followed by incremental interviewer requirements (e.g., adding search &rarr; adding debouncing &rarr; handling empty states).
-- **"Thinking Aloud" Commentary**: Models how an engineer verbalizes their reasoning to an interviewer while writing code.
-- **Architectural Follow-Up Q&A**: Follow-up questions covering performance, error boundaries, edge cases, accessibility (a11y), and backend integration.
+### Interview Mode vs. Practice Mode
+- **Interview Mode**: Models how an engineer talks through requirements, design choices, and follow-up questions during a technical interview.
+- **Practice Mode**: Reframes explanations, Q&A decks, follow-ups, and code comments into a structured textbook style focused on how each concept works.
 
 ---
 
 ## 4. Key Features
 
-- **Comprehensive Challenge Bank**: Over 70 step-by-step interview challenges, 70+ live lab exercises, and 90+ targeted training exercises across React, Vanilla JavaScript, state management, API integration, and styling.
-- **Bilingual Interface**: Seamless switching between English (default) and Swedish across all interview dialogue, commentary, questions, answers, and code comments.
-- **Isolated Iframe Sandbox**: Code executes securely inside a client-side sandboxed iframe (`sandbox="allow-scripts"`).
-- **Progressive Hint Engine**: Reveal hints incrementally when stuck before viewing the reference solution.
-- **Interactive Project Archetypes**: Educational blueprint projects demonstrating how to talk about APIs, dashboards, routing, and cloud architectures.
-- **Zero Backend Required**: Runs 100% in the client browser with instant startup and zero server operational costs.
+- **Comprehensive Curriculum**: 70+ incremental live coding challenges, 65 interview and architecture Q&As with follow-ups, 31 targeted syntax/logic drills, 12 Code Fundamentals guides, and interactive Live Lab exercises.
+- **Interview / Practice Perspective Switch**: Switch modes globally from the top bar (persisted in `localStorage`).
+- **Bilingual Interface (EN / SV)**: Switch seamlessly between English and Swedish across all content and code comments.
+- **Local Study Progress Tracking**: Mark exercises, fundamentals, and question decks as studied with per-track and overall progress saved in `localStorage`.
+- **Custom Portfolio Projects & Tech Filtering**: Add and organize your own projects locally under GitHub Project Archetypes and filter projects by technology stack.
+- **Isolated Iframe Sandbox**: Code executes safely inside a client-side sandboxed iframe (`sandbox="allow-scripts"`).
+- **Responsive Design**: Built for desktop, tablet, and mobile viewports with clean keyboard focus states and reduced-motion support.
+- **Zero Backend Required**: Runs 100% client-side with instant startup and automatic GitHub Pages deployment.
 
 ---
 
@@ -67,15 +63,16 @@ Realistic technical interview simulations modeling real hiring scenarios:
 - **UI Library**: [React 19](https://react.dev/)
 - **Build Tool**: [Vite 8](https://vitejs.dev/)
 - **Language**: JavaScript (ES6+)
-- **Styling**: Modern Vanilla CSS (CSS Grid, Flexbox, CSS variables)
+- **Styling**: Modern Vanilla CSS (CSS Grid, Flexbox, CSS custom properties)
 - **Linting**: ESLint 9 (Flat configuration)
+- **CI/CD**: GitHub Actions + GitHub Pages
 
 ---
 
 ## 6. Installation and Local Development
 
 ### Prerequisites
-- [Node.js](https://nodejs.org/) (version 18 or higher recommended)
+- [Node.js](https://nodejs.org/) (version 20 or higher recommended)
 - [npm](https://www.npmjs.com/) (bundled with Node.js)
 
 ### Clone and Install
@@ -95,6 +92,11 @@ Open your browser at `http://localhost:5173` to explore the application locally.
 
 ## 7. Build and Production Preview
 
+Run linting:
+```bash
+npm run lint
+```
+
 Create an optimized production build:
 ```bash
 npm run build
@@ -111,31 +113,42 @@ npm run preview
 
 ```text
 The-Dev-Bible/
-├── index.html                   # HTML entry point with viewport configuration
+├── .github/workflows/deploy.yml # CI/CD build, lint, and GitHub Pages deployment
+├── index.html                   # HTML entry point and fonts
 ├── package.json                 # Project dependencies and npm scripts
-├── vite.config.js               # Vite build configuration
+├── vite.config.js               # Vite build configuration (local + GitHub Pages base)
 ├── eslint.config.js             # Flat ESLint configuration
-├── public/                      # Static assets
+├── public/
+│   └── favicon.svg              # Custom SVG brand mark
 └── src/
     ├── main.jsx                 # React root mount
-    ├── App.jsx                  # Top-level state and view switcher
-    ├── App.css / index.css      # Core application styling and design system
+    ├── App.jsx                  # Top-level routing, navigation bar, and view switcher
+    ├── App.css / index.css      # Design tokens, typography, and layout styling
+    ├── hooks/
+    │   └── useStudyProgress.js  # Local study progress tracking via localStorage
     ├── components/
-    │   ├── CodeBlock/           # Syntax-formatted display with copy controls
-    │   ├── ExampleCard/         # Interview simulation with step-by-step commentary
-    │   ├── ExampleList/         # Catalog dashboard and category view
-    │   ├── FundamentalCard/     # Educational concept and reference cards
-    │   ├── Hero/                # Landing banner
+    │   ├── BrandLogo/           # Reusable SVG logo mark
+    │   ├── CodeBlock/           # Color-coded code sections with per-block comment toggles
+    │   ├── ExampleCard/         # Step-by-step live coding walkthrough (Interview / Practice)
+    │   ├── ExampleList/         # Track view with section tabs, search, and framework filters
+    │   ├── FundamentalCard/     # Code fundamentals reference cards
+    │   ├── Hero/                # Legacy banner component
+    │   ├── IntroSplash/         # Launch intro animation with reduced-motion support
     │   ├── LanguageToggle/      # Bilingual English/Swedish switch
     │   ├── LiveLabCard/         # Interactive coding sandbox with live iframe preview
-    │   ├── QuestionCard/        # Expandable interview Q&A with tag filtering
-    │   └── TrainingCard/        # Syntax practice drills with check feedback
+    │   ├── ModeToggle/          # Global Interview / Practice perspective toggle
+    │   ├── QuestionCard/        # Expandable Q&A cards, custom projects, and tech filtering
+    │   ├── StartPage/           # Home hub with track cards and direct section links
+    │   └── TrainingCard/        # Coding drills with progressive hints and solution check
     ├── data/
-    │   ├── examples.js          # Navigation layout groupings
-    │   ├── interview/           # Curated technical and architectural interview questions
+    │   ├── examples.js          # Track and section layout definitions
+    │   ├── i18n/
+    │   │   └── practiceVoice.js # Perspective adapter for Practice Mode text and comments
+    │   ├── interview/           # Technical and architectural Q&A decks (EN & SV)
     │   │   ├── fullstackQuestions.js
     │   │   ├── interviewQuestions.js
     │   │   ├── questions.en.js / questions.sv.js
+    │   │   ├── practiceQuestions.en.js / practiceQuestions.sv.js
     │   │   └── questionFollowUps.en.js / questionFollowUps.sv.js
     │   ├── practice/            # Fundamentals, LiveLab sandboxes, and training exercises
     │   │   ├── fundamentals.js (fundamentals.en.js / fundamentals.sv.js)
@@ -149,7 +162,7 @@ The-Dev-Bible/
     │       ├── vue/             # Vue composition and component challenges (e.g. vueComponents.js, vueAdvanced.js)
     │       ├── helpers/         # Builders and challenge helpers (e.g. snippetChallengeBuilder.js)
     │       └── i18n/            # Translations, comments, and follow-up dictionaries (e.g. challengeTranslations.js)
-    └── i18n/                    # Localization harness, context, and UI dictionaries
+    └── i18n/                    # Localization context, mode state, and UI dictionaries
 ```
 
 ---
@@ -168,15 +181,15 @@ Planned enhancements include:
 - In-browser code editing improvements (tab indentation, line numbers, syntax highlighting).
 - Client-side JSX/React compilation via in-browser tooling (e.g. Babel Standalone/Sucrase) inside the live sandbox.
 - Automated assertion-based test runner for practice exercises.
-- Client-side progress tracking and bookmarking via `localStorage`.
+- Export and import of study progress and custom portfolio projects as JSON.
 
 ---
 
 ## 11. Contributing
 
 Contributions to The Dev Bible are welcome! You can contribute by:
-- Adding new practical coding challenges.
-- Refining technical interview explanations and architectural follow-up questions.
+- Adding new practical coding challenges or fundamentals modules.
+- Refining technical interview explanations and Practice Mode study guides.
 - Improving accessibility (a11y) and responsive design across viewports.
 - Reporting bugs or suggesting UX improvements.
 
@@ -193,4 +206,3 @@ Please submit issues or pull requests via GitHub.
 - **Commercial Code Snippet Permission**: The copyright holder explicitly permits users to copy, modify, and reuse individual educational code snippets and technical examples in their own projects, including commercial applications. This additional permission does not extend to the surrounding educational texts, questions, explanations, or complete challenge collections.
 
 For full details on file boundaries and license scopes, see [LICENSE.md](LICENSE.md).
-
