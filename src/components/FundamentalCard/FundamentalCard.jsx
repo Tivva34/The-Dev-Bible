@@ -6,10 +6,19 @@ import {
   difficultyKeys,
 } from "../../i18n/translations/challengeTitles.js";
 import { getLocalizedFundamentals } from "../../data/practice/fundamentals.js";
+import {
+  toPracticeCodeComment,
+  toPracticeFollowUp,
+} from "../../data/i18n/practiceVoice.js";
 import "./FundamentalCard.css";
 
-export default function FundamentalCard({ item, onBack }) {
-  const { language, t } = useTranslation();
+export default function FundamentalCard({
+  item,
+  onBack,
+  isStudied = false,
+  onToggleStudied,
+}) {
+  const { language, isPracticeMode, t } = useTranslation();
   const [showComments, setShowComments] = useState(true);
   const [sectionCommentVisibility, setSectionCommentVisibility] = useState({});
 
@@ -17,6 +26,19 @@ export default function FundamentalCard({ item, onBack }) {
     const list = getLocalizedFundamentals(language);
     return list.find((f) => f.id === item.id) || item;
   }, [item, language]);
+
+  const displayFollowUps = useMemo(() => {
+    if (!isPracticeMode) return localizedItem.followUps;
+    return localizedItem.followUps.map((f) => toPracticeFollowUp(f, language));
+  }, [localizedItem.followUps, isPracticeMode, language]);
+
+  const displayCodeSections = useMemo(() => {
+    if (!isPracticeMode) return localizedItem.codeSections;
+    return localizedItem.codeSections.map((section) => ({
+      ...section,
+      code: toPracticeCodeComment(section.code, language),
+    }));
+  }, [localizedItem.codeSections, isPracticeMode, language]);
 
   function toggleAllComments() {
     setShowComments((current) => !current);
@@ -58,6 +80,22 @@ export default function FundamentalCard({ item, onBack }) {
           >
             {showComments ? t("hideComments", "Hide Comments") : t("showComments", "Show Comments")}
           </button>
+          {onToggleStudied && (
+            <button
+              className={
+                isStudied
+                  ? "study-toggle-button is-studied"
+                  : "study-toggle-button"
+              }
+              onClick={onToggleStudied}
+              aria-pressed={Boolean(isStudied)}
+              type="button"
+            >
+              {isStudied
+                ? t("studied", "Studied")
+                : t("markStudied", "Mark as studied")}
+            </button>
+          )}
           <p className="time-pill">{localizedItem.estimatedTime}</p>
         </div>
       </header>
@@ -79,9 +117,13 @@ export default function FundamentalCard({ item, onBack }) {
           </section>
 
           <section className="fundamental-box">
-            <h2>{t("commonFollowUps", "Common follow-up questions")}</h2>
+            <h2>
+              {isPracticeMode
+                ? t("practiceFollowUps", "Deep dive & concepts")
+                : t("commonFollowUps", "Common follow-up questions")}
+            </h2>
             <div className="fundamental-follow-ups">
-              {localizedItem.followUps.map((followUp) => (
+              {displayFollowUps.map((followUp) => (
                 <div key={followUp.question}>
                   <strong>{followUp.question}</strong>
                   <p>{followUp.answer}</p>
@@ -100,7 +142,7 @@ export default function FundamentalCard({ item, onBack }) {
             defaultFileName={`${localizedItem.title.replace(/\s+/g, "")}.js`}
             onSectionCommentToggle={toggleSectionComments}
             sectionCommentVisibility={sectionCommentVisibility}
-            sections={localizedItem.codeSections}
+            sections={displayCodeSections}
             showComments={showComments}
           />
         </section>

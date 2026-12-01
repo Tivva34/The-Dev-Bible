@@ -186,6 +186,63 @@ export default {
               "answer": "Jag valde den enklare lösningen eftersom den löser kravet tydligt med låg komplexitet. Om kraven växer hade jag lagt till mer struktur, till exempel pagination, virtualisering eller tydligare uppdelning."
             }
           ]
+        },
+        {
+          "question": "Core Web Vitals och renderingsprestanda",
+          "answer": "Jag mäter verklig användarprestanda med Core Web Vitals: LCP (hur snabbt huvudinnehållet laddar), INP (hur responsivt gränssnittet är vid interaktion) och CLS (visuell stabilitet utan layoutskiften). I React profilerar jag innan jag optimerar och använder memoization, code splitting eller virtualisering först där mätningar visar faktiska flaskhalsar.",
+          "code": "// Reservera utrymme för att undvika CLS och prioritera LCP-bilden\n<img\n  src=\"/hero.webp\"\n  width={1200}\n  height={600}\n  fetchPriority=\"high\"\n  alt=\"Förhandsvisning av dashboard\"\n/>",
+          "followUps": [
+            {
+              "question": "Vilka avvägningar finns med React.memo, useMemo och useCallback?",
+              "answer": "De tillför minneskostnad, prop-jämförelser och extra komplexitet. Att kapsla in enkla komponenter eller snabba beräkningar försämrar ofta läsbarheten utan mätbar vinst; använd dem när de förhindrar dyra omrenderingar eller stabiliserar referenser till memoiserade barn."
+            },
+            {
+              "question": "Hur förbättrar du ett svagt INP-värde?",
+              "answer": "Bryt upp tunga uppgifter på huvudtråden, undvik tung synkron logik direkt i klick- eller input-handlers, skjut upp mindre brådskande uppdateringar med useTransition och minska onödiga omrenderingar."
+            },
+            {
+              "question": "Vad orsakar ofta CLS och hur löser du det?",
+              "answer": "Bilder utan angiven bredd och höjd, webbtypsnitt som laddar sent och banners som skjuts in ovanför innehållet. Reservera utrymme med CSS aspect-ratio och använd font-display: swap."
+            }
+          ]
+        },
+        {
+          "question": "Teststrategi: Unit, integration och E2E",
+          "answer": "En balanserad teststrategi kombinerar snabba unit-tester för ren logik, integrationstester (t.ex. React Testing Library med mockade API-anrop) för komponentflöden och ett fokuserat urval E2E-tester (t.ex. Playwright) för affärskritiska resor som inloggning och checkout.",
+          "code": "// Integrationstest som verifierar användarens upplevelse\ntest('visar valideringsfel vid tom inskickning', async () => {\n  render(<SignupForm />);\n  await userEvent.click(screen.getByRole('button', { name: /skapa konto/i }));\n  expect(screen.getByRole('alert')).toHaveTextContent(/e-post krävs/i);\n});",
+          "followUps": [
+            {
+              "question": "Var får du högst värde per investerad tid?",
+              "answer": "Integrationstester ger ofta bäst balans mellan förtroende och snabbhet i frontend-appar, eftersom de testar hur komponenter, state och API-kontrakt samspelar utan att vara lika långsamma som fulla E2E-sviter."
+            },
+            {
+              "question": "Vad bör du mocka och vad bör förbli riktigt?",
+              "answer": "Mocka nätverksgränser (t.ex. med MSW) och icke-deterministiska beroenden som klocka eller slump, men undvik att mocka barnkomponenter eller interna hooks så testerna tål refaktorering."
+            },
+            {
+              "question": "Hur undviker du ostadiga (flaky) E2E-tester?",
+              "answer": "Hitta element via tillgängliga roller eller labels i stället för sköra CSS-selektorer, förlita dig på inbyggd auto-waiting i stället för fasta sleep-pauser och isolera testdata per körning."
+            }
+          ]
+        },
+        {
+          "question": "Hantera race conditions och avbryta anrop i React",
+          "answer": "När snabb användarinput triggar flera överlappande API-anrop kan ett äldre, långsammare svar skriva över ett nyare. I useEffect avbryter jag föråldrade fetch-anrop med AbortController i cleanup-funktionen - eller använder ett bibliotek som TanStack Query som sköter avbrytning och cachning automatiskt.",
+          "code": "useEffect(() => {\n  const controller = new AbortController();\n  fetch(`/api/search?q=${encodeURIComponent(query)}`, { signal: controller.signal })\n    .then((res) => res.json())\n    .then(setResults)\n    .catch((err) => {\n      if (err.name !== 'AbortError') setError(err.message);\n    });\n  return () => controller.abort();\n}, [query]);",
+          "followUps": [
+            {
+              "question": "Varför hjälper React StrictMode till att fånga saknad cleanup?",
+              "answer": "I utvecklingsläge monterar, avmonterar och återmonterar StrictMode komponenter för att direkt avslöja saknad städning - som oavbrutna anrop, dubbla event listeners eller läckande timers."
+            },
+            {
+              "question": "Vad gör du om API-klienten inte stödjer AbortController?",
+              "answer": "Använd en lokal boolean-flagga (let ignore = false) i useEffect, sätt ignore = true i cleanup-funktionen och hoppa över setState om ignore är true när svaret kommer tillbaka."
+            },
+            {
+              "question": "Varför föredra TanStack Query eller SWR i större appar?",
+              "answer": "De löser deduplicering, stale-while-revalidate-cachning, omförsök, paginering och skydd mot race conditions direkt ur lådan, vilket eliminerar felbenägen useEffect-boilerplate."
+            }
+          ]
         }
       ]
     },
@@ -375,6 +432,63 @@ export default {
               "answer": "Jag går tillbaka till det jag vet fungerar och tar ett steg i taget. Det är bättre att felsöka tydligt än att stressa fram flera ändringar samtidigt."
             }
           ]
+        },
+        {
+          "question": "TypeScript-fördelar och type narrowing",
+          "answer": "TypeScript fångar kontraktsfel mellan React-props, komponent-state och API-svar redan vid kompilering. Med type narrowing kan du säkert snäva in union-typer eller unknown-värden med typeof, in, instanceof eller diskriminerade unioner utan osäkra type assertions.",
+          "code": "type FetchState<T> =\n  | { status: 'loading' }\n  | { status: 'error'; message: string }\n  | { status: 'success'; data: T };\n\nfunction renderStatus(state: FetchState<string[]>) {\n  if (state.status === 'error') return state.message;\n  if (state.status === 'success') return state.data.length;\n  return 'Laddar...';\n}",
+          "followUps": [
+            {
+              "question": "Vad är skillnaden mellan unknown och any?",
+              "answer": "any stänger av typkontrollen helt och låter buggar slinka igenom. unknown tvingar dig att först snäva in eller validera värdet innan du använder det, vilket gör det perfekt för extern API-data."
+            },
+            {
+              "question": "När föredrar du diskriminerade unioner framför flera booleans?",
+              "answer": "När tillstånd utesluter varandra - som loading, error och success. Diskriminerade unioner gör omöjliga tillstånd omöjliga att uttrycka, medan separata booleans som isLoading och isError råkar kunna vara true samtidigt."
+            },
+            {
+              "question": "Ersätter TypeScript validering vid körning (runtime)?",
+              "answer": "Nej. TypeScript-typer försvinner vid kompilering, så externa API-svar och användarinput i formulär behöver fortfarande valideras vid körning (till exempel med Zod)."
+            }
+          ]
+        },
+        {
+          "question": "Webbläsarlagring: localStorage, sessionStorage och HttpOnly-cookies",
+          "answer": "localStorage finns kvar efter omstart av webbläsaren per origin, sessionStorage gäller bara för den aktuella fliken och cookies skickas automatiskt med matchande HTTP-requests. För autentiseringstokens är HttpOnly Secure-cookies säkrare än localStorage eftersom JavaScript inte kan läsa dem vid en XSS-sårbarhet.",
+          "code": "// Servern sätter auth-cookie (otillgänglig via document.cookie)\nSet-Cookie: session=abc123; HttpOnly; Secure; SameSite=Lax; Path=/\n\n// Klienten sparar okänsliga UI-inställningar i localStorage\nlocalStorage.setItem('theme', 'dark');",
+          "followUps": [
+            {
+              "question": "Vad passar i localStorage respektive cookies?",
+              "answer": "Okänsligt UI-state som tema, språk eller filterutkast passar i localStorage eller sessionStorage. Sessions-ID:n och refresh tokens hör hemma i HttpOnly-, Secure- och SameSite-cookies."
+            },
+            {
+              "question": "Varför är localStorage riskabelt för JWT-tokens?",
+              "answer": "Alla tredjepartsskript eller XSS-buggar på sidan kan läsa localStorage direkt och stjäla tokenen, medan HttpOnly-cookies är osynliga för klientsidans JavaScript."
+            },
+            {
+              "question": "Vilka praktiska begränsningar har Web Storage?",
+              "answer": "Lagringen är synkron, stödjer bara strängar (kräver JSON.stringify/parse) och är vanligtvis begränsad till cirka 5 MB per origin, så större datamängder hör hemma i IndexedDB eller på servern."
+            }
+          ]
+        },
+        {
+          "question": "Tillgänglighet: ARIA, tangentbordsnavigering och fokushantering",
+          "answer": "God tillgänglighet börjar med semantisk HTML innan man lägger till ARIA-attribut. Interaktiva komponenter som menyer, flikar och modaler måste fungera fullt ut med keyboard-navigering, tydliga fokusmarkeringar och korrekta ARIA-tillstånd som aria-expanded, aria-controls och aria-live.",
+          "code": "<button\n  type=\"button\"\n  aria-expanded={isOpen}\n  aria-controls=\"faq-panel-1\"\n  onClick={() => setIsOpen((prev) => !prev)}\n>\n  Visa detaljer\n</button>\n<div id=\"faq-panel-1\" hidden={!isOpen}>\n  Panelinnehåll\n</div>",
+          "followUps": [
+            {
+              "question": "Vad är den första regeln för ARIA?",
+              "answer": "Använd inte ARIA om ett inbyggt HTML-element redan ger semantik och tangentbordsstöd - använd till exempel <button> i stället för <div role='button'>."
+            },
+            {
+              "question": "Hur bör fokus bete sig när en dialog öppnas och stängs?",
+              "answer": "Flytta fokus in i dialogen när den öppnas, håll kvar Tab-navigeringen inuti medan den är öppen, stäng med Escape och återställ fokus till knappen som öppnade den."
+            },
+            {
+              "question": "När använder du aria-live-regioner?",
+              "answer": "För dynamiska statusuppdateringar som sker utan att fokus flyttas - till exempel valideringsmeddelanden, toast-notiser eller antal sökträffar - med aria-live='polite'."
+            }
+          ]
         }
       ]
     },
@@ -383,7 +497,7 @@ export default {
       "title": "GitHub project archetypes",
       "difficulty": "Personal",
       "estimatedTime": "15 min",
-      "intro": "Fiktiva utbildningsexempel och projektarketyper som visar hur man kopplar olika typer av GitHub-repositories till konkreta tekniska styrkor (t.ex. React, API-hantering, backend, localStorage och driftsättning).",
+      "intro": "Projektarketyper som visar hur du kan strukturera GitHub-projekt efter tekniska styrkor. Du kan lägga in dina egna projekt direkt här, använda samma upplägg för att enkelt hålla struktur över din portfolio och filtrera baserat på vilka tekniker och delar projekten innehåller.",
       "projects": [
         {
           "id": "fullstack-api",
@@ -484,7 +598,7 @@ export default {
       "title": "Background and profile",
       "difficulty": "Personal",
       "estimatedTime": "10 min",
-      "intro": "Pedagogiska svarsmallar som visar hur du kan formulera och strukturera svar om din bakgrund, drivkrafter och samarbetsform i en utvecklarintervju.",
+      "intro": "Pedagogiska svarsmallar som visar hur du kan formulera din bakgrund, dina styrkor och ditt arbetssätt. Du kan använda sidans struktur för att lägga in egna anteckningar och koppla dina egna projekt till frågorna, samt filtrera efter vilka ämnen och tekniker som ingår.",
       "questions": [
         {
           "question": "Kan du berätta kort om din bakgrund?",
@@ -525,7 +639,7 @@ export default {
       "title": "Projects and architecture",
       "difficulty": "Architecture",
       "estimatedTime": "15 min",
-      "intro": "",
+      "intro": "Strukturerade mallar för att dokumentera och presentera dina egna projekt och tekniska val. Använd sidans struktur för att hålla ordning på dina projekt och filtrera frågor utifrån vad projektet innehåller (t.ex. React, State, API, Backend eller Formulär).",
       "questions": [
         {
           "question": "Fullstack-projekt (Exempel: Order-API)",
@@ -679,6 +793,63 @@ export default {
         {
           "question": "Hur skulle du testa flödet?",
           "answer": "Jag skulle testa API-routes för lyckade och misslyckade requests, och i frontend testa att loading, error, tom lista och submit-flöden visas korrekt."
+        },
+        {
+          "question": "Förhindra XSS, CSRF och SQL-injektion",
+          "answer": "Varje vanlig webbsårbarhet riktar sig mot ett eget lager: stoppa SQL-injektion med parametriserade databasfrågor eller ORM, stoppa XSS genom att escapa opålitlig utdata (undvik rå HTML) och använda Content Security Policy, samt stoppa CSRF med SameSite-cookies och CSRF-tokens på endpoints som ändrar data.",
+          "code": "// Parametriserad fråga förhindrar SQL-injektion\nconst { rows } = await db.query(\n  'SELECT id, email FROM users WHERE email = $1',\n  [userInputEmail]\n);",
+          "followUps": [
+            {
+              "question": "Skyddar React helt mot XSS?",
+              "answer": "React escapar textnoder som standard vilket stoppar de flesta XSS-attacker, men sårbarheter kan ändå uppstå via dangerouslySetInnerHTML, osanitiserade javascript:-URL:er i href eller osäkra tredjepartsskript."
+            },
+            {
+              "question": "Varför hjälper SameSite=Lax mot CSRF?",
+              "answer": "Det hindrar webbläsaren från att skicka med sessionscookies vid cross-site POST-requests från illasinnade sajter, samtidigt som vanliga GET-navigeringar fortsätter fungera."
+            },
+            {
+              "question": "Vad är skillnaden mellan autentisering och auktorisering?",
+              "answer": "Autentisering verifierar vem användaren är (401 Unauthorized om den saknas eller är ogiltig), medan auktorisering kontrollerar om den inloggade användaren har behörighet till en specifik resurs (403 Forbidden)."
+            }
+          ]
+        },
+        {
+          "question": "Rate limiting och idempotenta API:er",
+          "answer": "Rate limiting skyddar backend-endpoints mot missbruk och trafiktoppar genom att begränsa antal requests per IP, användare eller API-nyckel och svara med HTTP 429 Too Many Requests. Idempotens säkerställer att ett omförsök av samma skrivning (t.ex. order eller betalning) ger samma resultat utan dubbla sidoeffekter.",
+          "code": "// Klienten skickar en unik nyckel per logiskt köpförsök\nawait fetch('/api/orders', {\n  method: 'POST',\n  headers: { 'Content-Type': 'application/json', 'Idempotency-Key': orderUuid },\n  body: JSON.stringify(payload),\n});",
+          "followUps": [
+            {
+              "question": "Vilka HTTP-metoder ska vara idempotenta enligt standarden?",
+              "answer": "GET, PUT och DELETE förväntas vara idempotenta, medan POST inte är det - därför behöver POST-endpoints för betalningar eller ordrar en Idempotency-Key som sparas på servern."
+            },
+            {
+              "question": "Vilka svarsheaders hjälper klienter hantera rate limiting?",
+              "answer": "Returnera HTTP 429 tillsammans med Retry-After (och gärna RateLimit-Remaining / RateLimit-Reset) så klienten kan vänta kontrollerat i stället för att hamra API:t."
+            },
+            {
+              "question": "Var bör räknare för rate limiting lagras i en skalad backend?",
+              "answer": "I ett delat snabblager som Redis (med atomiska ökningar eller token bucket/sliding window) så att gränserna gäller konsekvent över alla serverinstanser."
+            }
+          ]
+        },
+        {
+          "question": "Loggning, övervakning och felsökning i produktion",
+          "answer": "I produktion förlitar jag mig på strukturerade JSON-loggar med request-ID, felspårning (som Sentry) samt mätvärden för svarstid och felfrekvens för att snabbt kunna debugga fel i både frontend och backend. Loggar ska innehålla kontext som endpoint, statuskod och tidsåtgång, men aldrig lösenord, tokens eller känslig persondata.",
+          "code": "// Strukturerad serverlogg med korrelations-ID\nlogger.error({\n  requestId: req.id,\n  route: '/api/orders',\n  statusCode: 502,\n  durationMs: 412,\n  err: error.message,\n}, 'Timeout mot betalleverantör');",
+          "followUps": [
+            {
+              "question": "Varför använda strukturerade JSON-loggar i stället för vanlig console.log?",
+              "answer": "Strukturerade loggar kan indexeras, filtreras och larmas på via fält som statusCode, userId eller requestId i loggverktyg, vilket gör incidentfelsökning mycket snabbare."
+            },
+            {
+              "question": "Vad är ett korrelations-ID (request ID)?",
+              "answer": "Ett unikt ID som skapas vid första anropet i API-gatewayn eller servern och skickas vidare till underliggande tjänster och felsvar, så du kan följa en enskild request hela vägen."
+            },
+            {
+              "question": "Vilka mätvärden bevakar du först för ett API?",
+              "answer": "De fyra gyllene signalerna: anropsfrekvens, felfrekvens (särskilt 5xx), svarstidspercentiler (p95/p99 i stället för bara medelvärde) och resursbelastning (CPU, minne, databasanslutningar)."
+            }
+          ]
         }
       ]
     },
@@ -704,6 +875,63 @@ export default {
         {
           "question": "Hur tänker du kring auth?",
           "answer": "Frontend kan spara login-state och skicka token, men backend måste kontrollera token och avgöra om användaren får göra en viss sak."
+        },
+        {
+          "question": "SQL vs NoSQL och databasindexering",
+          "answer": "Jag väljer relationella SQL-databaser (som PostgreSQL) när data har tydliga relationer, joins och krav på ACID-transaktioner, och NoSQL (som MongoDB eller DynamoDB) vid flexibla dokumentstrukturer eller snabb nyckel-värde-åtkomst. Databasindex gör läsningar mycket snabbare genom att undvika fulla tabellskanningar, till priset av extra diskutrymme och något långsammare skrivningar.",
+          "code": "-- Sammansatt index som stödjer filtrering på user_id och sortering på created_at\nCREATE INDEX idx_orders_user_created\nON orders (user_id, created_at DESC);",
+          "followUps": [
+            {
+              "question": "Varför spelar kolumnordningen roll i ett sammansatt index?",
+              "answer": "Ett B-träd-index på (user_id, created_at) kan snabba upp frågor som filtrerar på enbart user_id eller båda kolumnerna, men inte frågor som enbart filtrerar på created_at."
+            },
+            {
+              "question": "Varför inte indexera varje kolumn i tabellen?",
+              "answer": "Varje INSERT, UPDATE och DELETE måste även uppdatera alla berörda index, vilket ökar skrivlatens, låsningar och lagringsbehov."
+            },
+            {
+              "question": "Hur kontrollerar du om en fråga faktiskt använder ett index?",
+              "answer": "Kör EXPLAIN ANALYZE i SQL (eller explain() i MongoDB) för att granska frågeplanen och se om databasen gör en index scan eller en sequential scan."
+            }
+          ]
+        },
+        {
+          "question": "REST-paginering (offset vs cursor) och felkontrakt",
+          "answer": "Offset-paginering (page/limit) är enkel och låter användaren hoppa direkt till en viss sida, men blir långsam vid höga offsets och kan ge dubbletter eller hoppa över rader när nya poster skapas. Cursor-paginering använder en stabil markör (som ID eller tidsstämpel) för jämn prestanda. Kombinera endpoints med ett enhetligt felkontrakt i JSON så frontend hanterar fel konsekvent.",
+          "code": "// Cursor-svar\n{ \"items\": [...], \"nextCursor\": \"ord_9842\", \"hasMore\": true }\n\n// Konsekvent felkontrakt (HTTP 422)\n{ \"error\": { \"code\": \"VALIDATION_ERROR\", \"message\": \"Ogiltig indata\", \"fields\": { \"email\": \"Måste vara giltig\" } } }",
+          "followUps": [
+            {
+              "question": "När är offset-paginering fortfarande ett bra val?",
+              "answer": "För mindre, relativt statiska admintabeller eller sökresultat där användaren behöver numrerade sidlänkar och totalt antal sidor."
+            },
+            {
+              "question": "Varför bör man inte skicka råa stack traces i API-felsvar?",
+              "answer": "Stack traces läcker interna filsökvägar, biblioteksversioner och databasdetaljer till angripare. Logga detaljerna på servern med ett request-ID och returnera ett säkert, strukturerat felmeddelande till klienten."
+            },
+            {
+              "question": "Hur väljer du mellan HTTP 400 och 422?",
+              "answer": "400 Bad Request passar trasig syntax eller ogiltig JSON, medan 422 Unprocessable Entity passar syntaktiskt giltig data som bryter mot domän- eller fältvalidering."
+            }
+          ]
+        },
+        {
+          "question": "Cachningsstrategier och cache-invalidering",
+          "answer": "Cachning minskar databasbelastning och svarstid i flera lager: webbläsar- och CDN-cache via HTTP-headers (Cache-Control, ETag) samt server-side-cache i Redis eller minne med cache-aside-mönstret. Den centrala avvägningen är färskhet mot prestanda, som styrs med TTL och tydlig invalidering vid uppdateringar.",
+          "code": "// HTTP-cachning för versionshanterade filer vs revaliderad API-data\nCache-Control: public, max-age=31536000, immutable\nCache-Control: private, max-age=60, stale-while-revalidate=300",
+          "followUps": [
+            {
+              "question": "Hur fungerar cache-aside-mönstret med Redis?",
+              "answer": "API:t kontrollerar Redis först; vid cache hit returneras svaret direkt. Vid cache miss hämtas datan från databasen, sparas i Redis med en TTL och skickas tillbaka."
+            },
+            {
+              "question": "Hur sparar ETag-headers bandbredd?",
+              "answer": "Servern skickar med en ETag-hash i svaret. Vid nästa anrop skickar klienten If-None-Match; om resursen är oförändrad svarar servern med 304 Not Modified och tom body."
+            },
+            {
+              "question": "Vad är en cache stampede och hur motverkar du den?",
+              "answer": "När en populär cache-nyckel löper ut och många samtidiga anrop träffar databasen samtidigt. Motverka det med låsning/request coalescing, slumpad TTL-jitter eller stale-while-revalidate."
+            }
+          ]
         }
       ]
     },

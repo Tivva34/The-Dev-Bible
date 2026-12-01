@@ -18,7 +18,7 @@ export default {
             },
             {
               "question": "When do you extract smaller subcomponents?",
-              "answer": "When a piece takes on dedicated responsibility—for example, extracting a ProductCard when pricing, badges, or item actions clutter the parent component."
+              "answer": "When a piece takes on dedicated responsibility, for example, extracting a ProductCard when pricing, badges, or item actions clutter the parent component."
             },
             {
               "question": "What do you say when starting with hardcoded data?",
@@ -46,7 +46,7 @@ export default {
         },
         {
           "question": "When to use useState?",
-          "answer": "I use useState when the UI needs to retain data that changes based on user interactions—such as input values, selected filters, open/close toggles, or tab indexes.",
+          "answer": "I use useState when the UI needs to retain data that changes based on user interactions, such as input values, selected filters, open/close toggles, or tab indexes.",
           "followUps": [
             {
               "question": "What should NOT be stored in state?",
@@ -58,7 +58,7 @@ export default {
             },
             {
               "question": "How do you name state variables?",
-              "answer": "I name state after what it represents in the UI—such as searchQuery, selectedCategory, or isModalOpen—and use set[Name] for updater functions."
+              "answer": "I name state after what it represents in the UI (such as searchQuery, selectedCategory, or isModalOpen) and use set[Name] for updater functions."
             }
           ]
         },
@@ -100,7 +100,7 @@ export default {
         },
         {
           "question": "When to use useEffect?",
-          "answer": "I use useEffect when a component needs to synchronize with external systems outside the React render cycle—such as fetching API data, setting up event listeners, or managing timers.",
+          "answer": "I use useEffect when a component needs to synchronize with external systems outside the React render cycle, such as fetching API data, setting up event listeners, or managing timers.",
           "followUps": [
             {
               "question": "What is a common useEffect mistake?",
@@ -187,6 +187,63 @@ export default {
               "answer": "I fall back on solid fundamentals: break the problem down into smaller verifiable steps and avoid changing multiple variables at once."
             }
           ]
+        },
+        {
+          "question": "TypeScript benefits and type narrowing",
+          "answer": "TypeScript catches contract mismatches across React props, component state, and API responses at compile time. Type narrowing lets you safely refine union types or unknown values using typeof, in, instanceof, or discriminated unions without resorting to unsafe casts.",
+          "code": "type FetchState<T> =\n  | { status: 'loading' }\n  | { status: 'error'; message: string }\n  | { status: 'success'; data: T };\n\nfunction renderStatus(state: FetchState<string[]>) {\n  if (state.status === 'error') return state.message;\n  if (state.status === 'success') return state.data.length;\n  return 'Loading...';\n}",
+          "followUps": [
+            {
+              "question": "What is the difference between unknown and any?",
+              "answer": "any disables type checking completely and lets bugs slip through. unknown forces you to narrow or validate the value before accessing properties or calling methods, making it ideal for untrusted API responses."
+            },
+            {
+              "question": "When do you prefer discriminated unions over optional booleans?",
+              "answer": "When states are mutually exclusive, such as loading, error, and success. Discriminated unions make impossible states unrepresentable, whereas multiple booleans like isLoading and isError can both accidentally be true."
+            },
+            {
+              "question": "Does TypeScript replace runtime validation?",
+              "answer": "No. TypeScript types are erased at compile time, so external API payloads and user form inputs still need runtime validation (for example with Zod or schema checks)."
+            }
+          ]
+        },
+        {
+          "question": "Browser storage: localStorage, sessionStorage, and HttpOnly cookies",
+          "answer": "localStorage persists across browser restarts per origin, sessionStorage lasts only for the current tab session, and cookies are automatically sent with matching HTTP requests. For authentication tokens, HttpOnly Secure cookies are safer than localStorage because JavaScript cannot read them if an XSS bug occurs.",
+          "code": "// Server sets auth cookie (inaccessible to document.cookie)\nSet-Cookie: session=abc123; HttpOnly; Secure; SameSite=Lax; Path=/\n\n// Client stores non-sensitive UI preferences in localStorage\nlocalStorage.setItem('theme', 'dark');",
+          "followUps": [
+            {
+              "question": "What belongs in localStorage vs cookies?",
+              "answer": "Non-sensitive UI state like theme, language, or draft filters fits localStorage or sessionStorage. Session identifiers and refresh tokens belong in HttpOnly, Secure, SameSite cookies."
+            },
+            {
+              "question": "Why is localStorage risky for JWTs?",
+              "answer": "Any third-party script or XSS vulnerability running on the page can read localStorage directly and exfiltrate the token, whereas HttpOnly cookies are invisible to client-side JavaScript."
+            },
+            {
+              "question": "What are the practical limits of Web Storage?",
+              "answer": "Storage is synchronous, string-only (requiring JSON.stringify/parse), and typically capped around 5 MB per origin, so large datasets belong in IndexedDB or on the server."
+            }
+          ]
+        },
+        {
+          "question": "Web accessibility: ARIA, keyboard navigation, and focus management",
+          "answer": "Strong accessibility starts with native semantic HTML elements before adding ARIA attributes. Interactive widgets like menus, tabs, and modals must support full keyboard navigation, visible focus states, and accurate ARIA state attributes such as aria-expanded, aria-controls, and aria-live.",
+          "code": "<button\n  type=\"button\"\n  aria-expanded={isOpen}\n  aria-controls=\"faq-panel-1\"\n  onClick={() => setIsOpen((prev) => !prev)}\n>\n  Toggle details\n</button>\n<div id=\"faq-panel-1\" hidden={!isOpen}>\n  Panel content\n</div>",
+          "followUps": [
+            {
+              "question": "What is the first rule of ARIA?",
+              "answer": "Do not use ARIA if a native HTML element already provides the semantics and keyboard behavior, for example, use <button> instead of <div role='button'>."
+            },
+            {
+              "question": "How should focus behave when opening and closing a dialog?",
+              "answer": "Move focus into the dialog when it opens, trap Tab navigation inside it while open, close on Escape, and restore focus to the trigger button when it closes."
+            },
+            {
+              "question": "When do you use aria-live regions?",
+              "answer": "For dynamic status updates that occur without moving focus (such as form validation summaries, toast notifications, or live search result counts) using aria-live='polite'."
+            }
+          ]
         }
       ]
     },
@@ -226,7 +283,7 @@ export default {
             },
             {
               "question": "How do you select the most critical edge cases?",
-              "answer": "I prioritize cases that directly impact user trust or could crash the application—such as null pointer exceptions in rendering."
+              "answer": "I prioritize cases that directly impact user trust or could crash the application, such as null pointer exceptions in rendering."
             },
             {
               "question": "How do you handle invalid user input?",
@@ -244,7 +301,7 @@ export default {
             },
             {
               "question": "How do you determine when optimization is needed?",
-              "answer": "By looking for measurable bottlenecks—such as input lag, dropped animation frames, or profiler recordings showing unnecessary work."
+              "answer": "By looking for measurable bottlenecks, such as input lag, dropped animation frames, or profiler recordings showing unnecessary work."
             },
             {
               "question": "What is an effective first step?",
@@ -266,7 +323,7 @@ export default {
             },
             {
               "question": "When is a custom hook appropriate?",
-              "answer": "When stateful logic—such as localStorage sync, media query detection, or fetching lifecycle—needs to be shared across multiple components."
+              "answer": "When stateful logic (such as localStorage sync, media query detection, or fetching lifecycle) needs to be shared across multiple components."
             }
           ]
         },
@@ -366,7 +423,7 @@ export default {
           "followUps": [
             {
               "question": "When do you make a solution more advanced?",
-              "answer": "When real requirements demand it—such as when multiple views share synchronized state or when list size necessitates virtualization."
+              "answer": "When real requirements demand it, such as when multiple views share synchronized state or when list size necessitates virtualization."
             },
             {
               "question": "How do you express trade-offs confidently?",
@@ -375,6 +432,63 @@ export default {
             {
               "question": "How do you justify keeping it simple?",
               "answer": "A simple solution delivers value faster, has fewer moving parts to break, and is easier for the entire engineering team to read and maintain."
+            }
+          ]
+        },
+        {
+          "question": "Core Web Vitals and rendering performance",
+          "answer": "I measure real user performance using Core Web Vitals: LCP (loading speed of the main content), INP (responsiveness to user interactions), and CLS (visual layout stability). In React, I profile before optimizing and apply memoization, code splitting, or list virtualization only where measurements show real bottlenecks.",
+          "code": "// Reserve space to prevent CLS and prioritize hero LCP image\n<img\n  src=\"/hero.webp\"\n  width={1200}\n  height={600}\n  fetchPriority=\"high\"\n  alt=\"Product dashboard preview\"\n/>",
+          "followUps": [
+            {
+              "question": "What are the trade-offs of React.memo, useMemo, and useCallback?",
+              "answer": "They add memory overhead, prop-comparison cost, and code complexity. Wrapping cheap components or primitives often hurts readability without measurable gains; use them when preventing expensive re-renders or stabilizing references for memoized children."
+            },
+            {
+              "question": "How do you improve a poor INP score?",
+              "answer": "Break up long main-thread tasks, avoid expensive synchronous work inside click or input handlers, defer non-urgent UI updates with useTransition, and reduce unnecessary component re-renders."
+            },
+            {
+              "question": "What commonly causes CLS and how do you fix it?",
+              "answer": "Images without explicit width/height, late-loading web fonts, and dynamically injected banners above content. Reserve layout dimensions with CSS aspect-ratio and use font-display: swap."
+            }
+          ]
+        },
+        {
+          "question": "Testing strategy: Unit, Integration, and E2E",
+          "answer": "A balanced testing strategy layers fast unit tests for pure logic, integration tests (such as React Testing Library with mocked APIs) for component workflows, and a focused suite of E2E tests (such as Playwright) for critical business journeys like authentication and checkout.",
+          "code": "// Integration test focusing on user-visible behavior\ntest('shows validation error on empty submit', async () => {\n  render(<SignupForm />);\n  await userEvent.click(screen.getByRole('button', { name: /sign up/i }));\n  expect(screen.getByRole('alert')).toHaveTextContent(/email is required/i);\n});",
+          "followUps": [
+            {
+              "question": "Where do you get the highest return on investment?",
+              "answer": "Integration tests usually give the best confidence-to-speed ratio in frontend apps because they verify how components, state, and API contracts work together without the slowness of full browser E2E suites."
+            },
+            {
+              "question": "What should you mock vs keep real?",
+              "answer": "Mock network boundaries (e.g. with MSW) and non-deterministic APIs like clocks or randomness, but avoid mocking child components or internal hooks so tests do not break on refactors."
+            },
+            {
+              "question": "How do you prevent flaky E2E tests?",
+              "answer": "Query elements by accessible roles or labels instead of fragile CSS selectors, rely on auto-waiting assertions rather than hardcoded sleeps, and isolate test data per run."
+            }
+          ]
+        },
+        {
+          "question": "Handling race conditions and request cancellation in React",
+          "answer": "When rapid user input triggers overlapping API requests, an older slower response can overwrite a newer one. In useEffect, I cancel outdated requests with AbortController in the cleanup function, or use a data-fetching library like TanStack Query that manages cancellation and caching automatically.",
+          "code": "useEffect(() => {\n  const controller = new AbortController();\n  fetch(`/api/search?q=${encodeURIComponent(query)}`, { signal: controller.signal })\n    .then((res) => res.json())\n    .then(setResults)\n    .catch((err) => {\n      if (err.name !== 'AbortError') setError(err.message);\n    });\n  return () => controller.abort();\n}, [query]);",
+          "followUps": [
+            {
+              "question": "Why does React StrictMode help catch missing effect cleanups?",
+              "answer": "In development, StrictMode mounts, unmounts, and remounts components to surface missing cleanups, such as uncancelled fetches, duplicate event listeners, or leaked timers."
+            },
+            {
+              "question": "What if the API client does not support AbortController?",
+              "answer": "Use a local boolean flag (let ignore = false) inside useEffect, set ignore = true in the cleanup function, and skip calling setState if ignore is true when the promise resolves."
+            },
+            {
+              "question": "Why prefer TanStack Query or SWR in larger apps?",
+              "answer": "They handle request deduplication, stale-while-revalidate caching, retries, pagination, and race-condition safety out of the box, eliminating boilerplate useEffect fetch code."
             }
           ]
         }
@@ -386,7 +500,7 @@ export default {
       "title": "Background and profile",
       "difficulty": "Personal",
       "estimatedTime": "10 min",
-      "intro": "Educational interview response frameworks illustrating how to structure and present your background, strengths, and engineering workflow during a technical developer interview.",
+      "intro": "Educational interview response frameworks illustrating how to structure and present your background, strengths, and engineering workflow. You can use this page structure to document your own profile, map your own projects to common questions, and filter topics by what your work covers.",
       "questions": [
         {
           "question": "Can you briefly describe your background?",
@@ -414,7 +528,7 @@ export default {
         },
         {
           "question": "What are you looking for in your next role?",
-          "answer": "Explain that you are looking for an environment that values engineering quality, user experience, and a supportive team culture—where you can contribute enthusiastically while learning from and collaborating with experienced colleagues."
+          "answer": "Explain that you are looking for an environment that values engineering quality, user experience, and a supportive team culture, where you can contribute enthusiastically while learning from and collaborating with experienced colleagues."
         },
         {
           "question": "What technologies are you exploring right now?",
@@ -428,7 +542,7 @@ export default {
       "title": "Projects and architecture",
       "difficulty": "Architecture",
       "estimatedTime": "15 min",
-      "intro": "",
+      "intro": "Structured templates for documenting and presenting your own projects and technical choices. Use this layout to organize your projects by architecture, stack, and trade-offs, and filter questions based on what each project contains (such as React, State, API, Backend, or Forms).",
       "questions": [
         {
           "question": "Fullstack project (Example: Order API)",
@@ -450,7 +564,7 @@ export default {
         },
         {
           "question": "Client and business website",
-          "answer": "When discussing a client or business project, I highlight a modern corporate website built with React, Vite, and Framer Motion—focusing on responsive design, clear content hierarchy, contact flows, SEO, accessibility, and production deployment under a custom domain.",
+          "answer": "When discussing a client or business project, I highlight a modern corporate website built with React, Vite, and Framer Motion, focusing on responsive design, clear content hierarchy, contact flows, SEO, accessibility, and production deployment under a custom domain.",
           "followUps": [
             {
               "question": "What was most critical in this project?",
@@ -480,7 +594,7 @@ export default {
             },
             {
               "question": "What reflects your component mindset?",
-              "answer": "Decomposing user interfaces into modular building blocks—such as cards, lists, detail panels, and reusable buttons—to keep code maintainable and testable."
+              "answer": "Decomposing user interfaces into modular building blocks (such as cards, lists, detail panels, and reusable buttons) to keep code maintainable and testable."
             }
           ]
         },
@@ -494,7 +608,7 @@ export default {
             },
             {
               "question": "What have you improved over time?",
-              "answer": "Layout structure, clarity of copy, mobile responsiveness, and project storytelling—ensuring reviewers can instantly understand the problem, tech stack, and outcome."
+              "answer": "Layout structure, clarity of copy, mobile responsiveness, and project storytelling, ensuring reviewers can instantly understand the problem, tech stack, and outcome."
             },
             {
               "question": "How do you approach project descriptions?",
@@ -526,7 +640,7 @@ export default {
           "followUps": [
             {
               "question": "How do you collaborate when requirements are ambiguous?",
-              "answer": "I articulate where the uncertainty lies and propose concrete next steps—such as agreeing on data contracts or breaking down a larger feature into smaller milestones."
+              "answer": "I articulate where the uncertainty lies and propose concrete next steps, such as agreeing on data contracts or breaking down a larger feature into smaller milestones."
             },
             {
               "question": "How do you manage changes that affect teammates?",
@@ -564,7 +678,7 @@ export default {
       "title": "GitHub project archetypes",
       "difficulty": "Personal",
       "estimatedTime": "15 min",
-      "intro": "Educational archetypes illustrating how developers present GitHub repositories during technical interviews to showcase specific strengths (such as React state, API handling, backend patterns, and deployment).",
+      "intro": "Reference project archetypes showing how to organize GitHub repositories around concrete technical strengths. You can add your own projects directly here, follow the same structure to keep your portfolio organized, and filter projects and questions by the technologies they contain.",
       "projects": [
         {
           "id": "fullstack-api",
@@ -685,6 +799,63 @@ export default {
         {
           "question": "How do you approach authentication?",
           "answer": "The frontend maintains user session state and attaches credentials/tokens, but the backend must verify authentication tokens and enforce authorization rules before executing any action."
+        },
+        {
+          "question": "SQL vs NoSQL and database indexing",
+          "answer": "I choose relational SQL databases (like PostgreSQL) when data has clear relationships, joins, and ACID transaction requirements, and NoSQL (like MongoDB or DynamoDB) for flexible document schemas or high-throughput key-value access. Database indexes speed up read queries by avoiding full table scans, at the trade-off of extra disk space and slightly slower writes.",
+          "code": "-- Composite index supports filtering by user_id and sorting by created_at\nCREATE INDEX idx_orders_user_created\nON orders (user_id, created_at DESC);",
+          "followUps": [
+            {
+              "question": "Why does column order matter in a composite index?",
+              "answer": "A B-tree composite index on (user_id, created_at) can serve queries filtering on user_id alone or both columns, but it cannot efficiently serve queries filtering only on created_at."
+            },
+            {
+              "question": "Why not index every column in a table?",
+              "answer": "Every INSERT, UPDATE, and DELETE must also update all affected indexes, which increases write latency, lock contention, and storage usage."
+            },
+            {
+              "question": "How do you verify whether a query uses an index?",
+              "answer": "Run EXPLAIN ANALYZE in SQL (or explain() in MongoDB) to inspect the query plan and check for sequential scans versus index scans."
+            }
+          ]
+        },
+        {
+          "question": "REST pagination (offset vs cursor) and error contracts",
+          "answer": "Offset pagination (page/limit) is simple and supports jumping to arbitrary pages, but it slows down at high offsets and can duplicate or skip items when rows are inserted. Cursor pagination uses a stable marker (like an ID or timestamp) for consistent O(1) page fetches. Pair endpoints with a consistent JSON error contract so clients handle failures predictably.",
+          "code": "// Cursor response\n{ \"items\": [...], \"nextCursor\": \"ord_9842\", \"hasMore\": true }\n\n// Consistent error contract (HTTP 422)\n{ \"error\": { \"code\": \"VALIDATION_ERROR\", \"message\": \"Invalid input\", \"fields\": { \"email\": \"Must be valid\" } } }",
+          "followUps": [
+            {
+              "question": "When is offset pagination still acceptable?",
+              "answer": "For small, relatively static admin tables or search results where users need numbered page navigation and total page counts."
+            },
+            {
+              "question": "Why avoid returning raw stack traces in API error responses?",
+              "answer": "Stack traces leak internal file paths, library versions, and database details to attackers. Log full details on the server with a request ID and return a safe, structured error message to the client."
+            },
+            {
+              "question": "How do you choose between HTTP 400 and 422?",
+              "answer": "400 Bad Request fits malformed syntax or invalid JSON, while 422 Unprocessable Entity fits syntactically valid payloads that fail domain or field validation rules."
+            }
+          ]
+        },
+        {
+          "question": "Caching strategies and cache invalidation",
+          "answer": "Caching reduces database load and latency across layers: browser and CDN caching via HTTP headers (Cache-Control, ETag) and server-side caching via Redis or in-memory stores using the cache-aside pattern. The main engineering trade-off is freshness versus speed, managed through TTLs and explicit invalidation on writes.",
+          "code": "// HTTP caching for public, versioned assets vs revalidated API data\nCache-Control: public, max-age=31536000, immutable\nCache-Control: private, max-age=60, stale-while-revalidate=300",
+          "followUps": [
+            {
+              "question": "How does the cache-aside pattern work with Redis?",
+              "answer": "The API checks Redis first; on a cache hit it returns immediately. On a miss, it queries the database, writes the result to Redis with a TTL, and returns it."
+            },
+            {
+              "question": "How do ETag headers save bandwidth?",
+              "answer": "The server sends an ETag hash with the response. On subsequent requests, the client sends If-None-Match; if the resource has not changed, the server replies with 304 Not Modified and an empty body."
+            },
+            {
+              "question": "What is a cache stampede and how do you mitigate it?",
+              "answer": "When a popular cache key expires and many concurrent requests hit the database simultaneously. Mitigate it with request coalescing/locking, jittered TTLs, or stale-while-revalidate."
+            }
+          ]
         }
       ]
     },
@@ -711,6 +882,63 @@ export default {
         {
           "question": "How would you test this end-to-end flow?",
           "answer": "I write API tests verifying successful requests and expected error codes, and frontend integration tests ensuring that loading indicators, error banners, empty lists, and successful submissions render accurately."
+        },
+        {
+          "question": "Preventing XSS, CSRF, and SQL injection",
+          "answer": "Each major web vulnerability targets a different layer: prevent SQL injection with parameterized queries or ORMs, prevent XSS by escaping untrusted output (never injecting raw HTML) and enforcing a Content Security Policy, and prevent CSRF with SameSite cookies plus anti-CSRF tokens on state-changing endpoints.",
+          "code": "// Parameterized query prevents SQL injection\nconst { rows } = await db.query(\n  'SELECT id, email FROM users WHERE email = $1',\n  [userInputEmail]\n);",
+          "followUps": [
+            {
+              "question": "Does React completely protect against XSS?",
+              "answer": "React escapes text nodes by default, which stops most XSS, but vulnerabilities can still happen via dangerouslySetInnerHTML, unsanitized javascript: URLs in href attributes, or unsafe third-party scripts."
+            },
+            {
+              "question": "Why does SameSite=Lax help against CSRF?",
+              "answer": "It prevents browsers from attaching session cookies to cross-site POST requests initiated by malicious sites, while still allowing cookies on top-level GET navigations."
+            },
+            {
+              "question": "What is the difference between authentication and authorization?",
+              "answer": "Authentication verifies who the user is (401 Unauthorized when missing/invalid), while authorization verifies whether that authenticated user has permission to access or modify a specific resource (403 Forbidden)."
+            }
+          ]
+        },
+        {
+          "question": "Rate limiting and idempotent APIs",
+          "answer": "Rate limiting protects backend endpoints from abuse and accidental traffic spikes by capping requests per IP, user, or API key and returning HTTP 429 Too Many Requests. Idempotency guarantees that retrying the same mutation (such as creating an order or charging a card) produces the same result without duplicating side effects.",
+          "code": "// Client sends a unique key per logical checkout attempt\nawait fetch('/api/orders', {\n  method: 'POST',\n  headers: { 'Content-Type': 'application/json', 'Idempotency-Key': orderUuid },\n  body: JSON.stringify(payload),\n});",
+          "followUps": [
+            {
+              "question": "Which HTTP methods are idempotent by specification?",
+              "answer": "GET, PUT, and DELETE are expected to be idempotent, whereas POST is not, which is why POST endpoints for payments or orders need an Idempotency-Key stored on the server."
+            },
+            {
+              "question": "What response headers help clients handle rate limiting?",
+              "answer": "Return HTTP 429 with Retry-After (and optionally RateLimit-Remaining / RateLimit-Reset) so clients can back off cleanly instead of retrying aggressively."
+            },
+            {
+              "question": "Where should rate-limit counters be stored in a multi-instance backend?",
+              "answer": "In a shared low-latency store like Redis (using atomic increments or a token bucket/sliding window script) so limits are enforced consistently across all server instances."
+            }
+          ]
+        },
+        {
+          "question": "Logging, monitoring, and debugging production issues",
+          "answer": "In production, I rely on structured JSON logs with correlation/request IDs, error tracking (such as Sentry), and latency/error-rate metrics so backend and frontend failures can be traced quickly. Logs must include actionable context like endpoint, status code, and duration while stripping passwords, tokens, and personal data.",
+          "code": "// Structured server log with request correlation ID\nlogger.error({\n  requestId: req.id,\n  route: '/api/orders',\n  statusCode: 502,\n  durationMs: 412,\n  err: error.message,\n}, 'Payment provider timeout');",
+          "followUps": [
+            {
+              "question": "Why use structured JSON logs instead of plain console.log strings?",
+              "answer": "Structured logs can be indexed, filtered, and alerted on by fields like statusCode, userId, or requestId in log aggregators, making incident debugging much faster."
+            },
+            {
+              "question": "What is a correlation ID?",
+              "answer": "A unique ID generated at the API gateway or first request hop and propagated through downstream services and error responses, allowing you to trace a single user request end to end."
+            },
+            {
+              "question": "What metrics do you monitor first for an API?",
+              "answer": "The golden signals: request rate, error rate (especially 5xx), latency percentiles (p95/p99 rather than just averages), and resource saturation (CPU, memory, DB connections)."
+            }
+          ]
         }
       ]
     },

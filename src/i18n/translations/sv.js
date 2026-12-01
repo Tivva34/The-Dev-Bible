@@ -66,7 +66,8 @@ export default {
 
   // Section category descriptions
   catDescCommonQuestions: "Frågor som ofta kommer före eller efter live coding-delen.",
-  catDescBackgroundProjects: "Personliga frågor om utbildning, teknik och projekt du kan lyfta.",
+  catDescBackgroundProjects:
+    "Lägg in dina egna projekt och använd sidans struktur för att hålla ordning på din portfolio och filtrera utifrån vad projekten innehåller.",
   catDescLiveCoding: "Koduppgifter där intervjuaren lägger till krav steg för steg.",
   catDescFullstackQuestions: "Frågor om API:er, auth, validering, statuskoder och hur frontend pratar med backend.",
   catDescFullstackLiveCoding: "Uppgifter där frontend, API och backend-tänk byggs steg för steg.",
@@ -85,6 +86,7 @@ export default {
   personalBadge: "Personligt",
   fullstackBadge: "Fullstack",
   jsBadge: "JavaScript",
+  tsBadge: "TypeScript",
   reactBadge: "React",
 
   // Header controls & actions
@@ -267,6 +269,11 @@ export default {
   titleFundamentalsUseState: "useState",
   titleFundamentalsUseEffect: "useEffect",
   titleFundamentalsFetch: "Fetch async/await",
+  titleFundamentalsClosuresScope: "Closures & lexikal räckvidd",
+  titleFundamentalsEventLoop: "Event loop & asynkrona köer",
+  titleFundamentalsImmutability: "Immutability & spread-mönster",
+  titleFundamentalsTypeScript: "TypeScript i praktiken",
+  titleFundamentalsBigO: "Big-O & Map/Set-uppslag",
 
   // Training & Live Lab
   titleRandomTraining: "Random övning",
@@ -296,4 +303,57 @@ export default {
   titleLiveLabAngularForm: "Angular form",
   titleLiveLabAngularFilterList: "Angular filterlista",
   titleLiveLabAngularTable: "Angular tabell",
+
+  // Start page & navigation
+  home: "Start",
+  homeEyebrow: "Open Source Teknisk Handbok",
+  homeSubtitle:
+    "Strukturerad förberedelse för tekniska intervjuer, live coding steg för steg, arkitekturfrågor och praktiska kodövningar.",
+  homeSubtitlePractice:
+    "Tydliga textboksguider, förklarade kodexempel, konceptgenomgångar och praktiska kodövningar för att lära sig programmering.",
+  homeSelectTrack: "Välj spår",
+  homeSelectTrackDesc:
+    "Välj ett område nedan eller hoppa direkt in i en specifik del.",
+  openTrack: "Öppna spår",
+  allSections: "Alla delar",
+  itemsCount: "delar",
+  tracksLabel: "Spår",
+  exercisesLabel: "Övningar & moduler",
+  searchExercisesPlaceholder: "Filtrera på titel...",
+  noMatchingExercises: "Inga övningar matchar ditt filter.",
+  markStudied: "Markera som klar",
+  studied: "Klar",
+  progressLabel: "Framsteg",
+
+  // Perspective mode (Interview vs Practice)
+  modeLabel: "Läge",
+  modeInterview: "Intervju",
+  modePractice: "Practice",
+  modeInterviewHint: "Intervjuperspektiv: prata som i en intervju",
+  modePracticeHint: "Textboksperspektiv: så här fungerar det",
+  practiceTaskLabel: "Uppgift & krav",
+  practiceGoalLabel: "Lärandemål",
+  practiceHowItWorks: "Så här fungerar det",
+  practiceFollowUps: "Fördjupning & begrepp",
+  showGuide: "Visa guide",
+  practiceBadgeLabel: "Studieguide",
+
+  // Custom projects & tech filter
+  addProject: "Lägg till projekt",
+  cancelAddProject: "Avbryt",
+  saveProject: "Spara projekt",
+  deleteProject: "Ta bort",
+  customProjectBadge: "Eget projekt",
+  filterProjectsByTech: "Filtrera projekt på teknik",
+  projectNameLabel: "Projektnamn",
+  projectNamePlaceholder: "t.ex. Task Tracker API",
+  projectTypeLabel: "Projekttyp",
+  projectTypePlaceholder: "t.ex. Fullstack-app",
+  projectTechLabel: "Tekniker (kommaseparerade)",
+  projectTechPlaceholder: "t.ex. React, TypeScript, Node.js, PostgreSQL",
+  projectAboutLabel: "Vad projektet gör",
+  projectAboutPlaceholder: "Kort beskrivning av syfte och huvudfunktioner...",
+  projectAngleLabel: "Tekniska val / Så förklarar du projektet",
+  projectAnglePlaceholder: "Viktiga arkitekturval, avvägningar och lärdomar...",
+  noMatchingProjects: "Inga projekt matchar vald teknik.",
 };

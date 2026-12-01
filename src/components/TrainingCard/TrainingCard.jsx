@@ -5,6 +5,11 @@ import {
   difficultyKeys,
 } from "../../i18n/translations/challengeTitles.js";
 import { getLocalizedTrainingChallenges } from "../../data/practice/trainingChallenges.js";
+import {
+  toPracticeCodeComment,
+  toPracticeFollowUp,
+  toPracticePrompt,
+} from "../../data/i18n/practiceVoice.js";
 import "./TrainingCard.css";
 
 function getRandomIndex(length, previousIndex) {
@@ -76,8 +81,13 @@ function getActiveDraftValue({ challenge, field, userDraft, fallback }) {
   return userDraft[field] ?? fallback;
 }
 
-export default function TrainingCard({ item, onBack }) {
-  const { language, t } = useTranslation();
+export default function TrainingCard({
+  item,
+  onBack,
+  isStudied = false,
+  onToggleStudied,
+}) {
+  const { language, isPracticeMode, t } = useTranslation();
   const localizedData = useMemo(() => {
     return getLocalizedTrainingChallenges(language);
   }, [language]);
@@ -268,7 +278,25 @@ export default function TrainingCard({ item, onBack }) {
           </h1>
         </div>
 
-        <span className="time-pill">{item.estimatedTime}</span>
+        <div className="detail-header-actions">
+          {onToggleStudied && (
+            <button
+              className={
+                isStudied
+                  ? "study-toggle-button is-studied"
+                  : "study-toggle-button"
+              }
+              onClick={onToggleStudied}
+              aria-pressed={Boolean(isStudied)}
+              type="button"
+            >
+              {isStudied
+                ? t("studied", "Studied")
+                : t("markStudied", "Mark as studied")}
+            </button>
+          )}
+          <span className="time-pill">{item.estimatedTime}</span>
+        </div>
       </header>
 
       <div className="training-category-tabs" aria-label={t("filterTech", "Filter technology")}>
@@ -298,8 +326,16 @@ export default function TrainingCard({ item, onBack }) {
               </span>
             </div>
 
-            <h2>{t("interviewerSays", "Interviewer says")}</h2>
-            <p>{currentChallenge.prompt}</p>
+            <h2>
+              {isPracticeMode
+                ? t("practiceTaskLabel", "Task & Requirement")
+                : t("interviewerSays", "Interviewer says")}
+            </h2>
+            <p>
+              {isPracticeMode
+                ? toPracticePrompt(currentChallenge.prompt, language)
+                : currentChallenge.prompt}
+            </p>
           </div>
 
           <div className="training-actions">
@@ -359,13 +395,22 @@ export default function TrainingCard({ item, onBack }) {
 
           {showSolution && currentChallenge.followUps.length > 0 && (
             <div className="training-follow-ups">
-              <h2>{t("followUps", "Follow-up questions")}</h2>
-              {currentChallenge.followUps.map((followUp) => (
-                <div className="training-follow-up" key={followUp.question}>
-                  <strong>{followUp.question}</strong>
-                  <p>{followUp.answer}</p>
-                </div>
-              ))}
+              <h2>
+                {isPracticeMode
+                  ? t("practiceFollowUps", "Deep dive & concepts")
+                  : t("followUps", "Follow-up questions")}
+              </h2>
+              {currentChallenge.followUps.map((rawFollowUp) => {
+                const followUp = isPracticeMode
+                  ? toPracticeFollowUp(rawFollowUp, language)
+                  : rawFollowUp;
+                return (
+                  <div className="training-follow-up" key={rawFollowUp.question}>
+                    <strong>{followUp.question}</strong>
+                    <p>{followUp.answer}</p>
+                  </div>
+                );
+              })}
             </div>
           )}
         </aside>
@@ -435,7 +480,11 @@ export default function TrainingCard({ item, onBack }) {
           {showSolution && (
             <>
               <TrainingCodeBlock
-                code={currentChallenge.solution}
+                code={
+                  isPracticeMode
+                    ? toPracticeCodeComment(currentChallenge.solution, language)
+                    : currentChallenge.solution
+                }
                 label={`${getMainLabel(currentChallenge.category)} · ${t("solutionBadge", "Solution").toLowerCase()}`}
               />
               {currentChallenge.solutionHtml && (

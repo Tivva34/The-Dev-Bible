@@ -283,6 +283,98 @@ export const randomTrainingChallenge = {
       ]
     },
     {
+      "id": "debounce-with-cancel",
+      "category": "JavaScript",
+      "prompt": "Write a debounce helper that delays callback execution and exposes a .cancel() method to clear any pending timer.",
+      "starterCode": "function createDebounce(fn, delay) {\n  // Write your solution here.\n}",
+      "hints": [
+        "Store timeoutId in a closure so repeated calls share the same timer reference.",
+        "Define an inner debounced(...args) function that clears the previous timer and starts a new setTimeout.",
+        "Attach a cancel method directly onto the debounced function: debounced.cancel = () => { ... }.",
+        "Call clearTimeout(timeoutId) inside cancel and return the debounced function."
+      ],
+      "solution": "function createDebounce(fn, delay) {\n  let timeoutId = null;\n\n  function debounced(...args) {\n    clearTimeout(timeoutId);\n    timeoutId = setTimeout(() => {\n      fn(...args);\n    }, delay);\n  }\n\n  debounced.cancel = () => {\n    clearTimeout(timeoutId);\n  };\n\n  return debounced;\n}",
+      "followUps": [
+        {
+          "question": "Why is a .cancel() method useful in real applications?",
+          "answer": "It lets you cancel pending callbacks when a component unmounts or a user navigates away, preventing memory leaks and stale updates."
+        },
+        {
+          "question": "Why can you attach .cancel directly to a function in JavaScript?",
+          "answer": "Functions are first-class objects in JavaScript, so they can hold properties and methods just like plain objects."
+        }
+      ]
+    },
+    {
+      "id": "group-by-key",
+      "category": "JavaScript",
+      "prompt": "Write a reusable groupBy(items, key) function using reduce that groups an array of objects by any given property name.",
+      "starterCode": "const users = [\n  { id: 1, name: \"Alice\", role: \"admin\" },\n  { id: 2, name: \"Bob\", role: \"editor\" },\n  { id: 3, name: \"Sara\", role: \"admin\" },\n];\n\nfunction groupBy(items, key) {\n  // Write your solution here.\n}",
+      "hints": [
+        "Use items.reduce((groups, item) => ..., {}) to build the grouped object.",
+        "Read the dynamic property value using bracket notation: const groupKey = item[key].",
+        "If groups[groupKey] does not exist yet, initialize it as an empty array [].",
+        "Push the current item into groups[groupKey] and return groups."
+      ],
+      "solution": "const users = [\n  { id: 1, name: \"Alice\", role: \"admin\" },\n  { id: 2, name: \"Bob\", role: \"editor\" },\n  { id: 3, name: \"Sara\", role: \"admin\" },\n];\n\nfunction groupBy(items, key) {\n  return items.reduce((groups, item) => {\n    const groupKey = item[key];\n\n    if (!groups[groupKey]) {\n      groups[groupKey] = [];\n    }\n\n    groups[groupKey].push(item);\n    return groups;\n  }, {});\n}",
+      "followUps": [
+        {
+          "question": "Why use bracket notation item[key] instead of dot notation?",
+          "answer": "Dot notation looks up a literal property named 'key', whereas bracket notation evaluates the key parameter dynamically."
+        },
+        {
+          "question": "How would you make groupBy even more flexible?",
+          "answer": "Accept either a property name or a selector function so callers can group by computed values too."
+        }
+      ]
+    },
+    {
+      "id": "safe-fetch-json",
+      "category": "JavaScript",
+      "prompt": "Write an async fetchJson(url) wrapper that checks response.ok, throws a clear error on HTTP failure, and returns the parsed JSON.",
+      "starterCode": "async function fetchJson(url) {\n  // Write your solution here.\n}",
+      "hints": [
+        "Await fetch(url) to get the Response object.",
+        "Check if (!response.ok) before calling response.json().",
+        "Throw a new Error that includes response.status when the request fails.",
+        "Return await response.json() (or return response.json()) on success."
+      ],
+      "solution": "async function fetchJson(url) {\n  const response = await fetch(url);\n\n  if (!response.ok) {\n    throw new Error(`Request failed with status ${response.status}`);\n  }\n\n  return response.json();\n}",
+      "followUps": [
+        {
+          "question": "Why is checking response.ok necessary with fetch?",
+          "answer": "fetch only rejects on network failures; HTTP 404 or 500 responses still resolve the promise with response.ok set to false."
+        },
+        {
+          "question": "How could you support cancelling an in-flight request?",
+          "answer": "Accept an options object (including an AbortController signal) and forward it to fetch(url, options)."
+        }
+      ]
+    },
+    {
+      "id": "unique-flattened-values",
+      "category": "JavaScript",
+      "prompt": "Write a function that flattens a nested array of tags and returns an array of unique values using Set.",
+      "starterCode": "const tagGroups = [\n  [\"react\", \"js\"],\n  [\"css\", \"react\"],\n  [\"js\", \"html\"],\n];\n\nfunction getUniqueTags(groups) {\n  // Write your solution here.\n}",
+      "hints": [
+        "First flatten the nested arrays into a single list with groups.flat().",
+        "Pass the flattened array into new Set(...) to remove duplicates.",
+        "Convert the Set back into an array with spread syntax [...set] or Array.from(set).",
+        "Example: return [...new Set(groups.flat())];"
+      ],
+      "solution": "const tagGroups = [\n  [\"react\", \"js\"],\n  [\"css\", \"react\"],\n  [\"js\", \"html\"],\n];\n\nfunction getUniqueTags(groups) {\n  return [...new Set(groups.flat())];\n}",
+      "followUps": [
+        {
+          "question": "Does Set preserve the original order of values?",
+          "answer": "Yes, JavaScript Sets preserve insertion order, so each tag appears in the order it was first encountered."
+        },
+        {
+          "question": "What if the input is nested more than one level deep?",
+          "answer": "Pass Infinity to flat: groups.flat(Infinity) flattens arbitrarily deep nested arrays."
+        }
+      ]
+    },
+    {
       "id": "react-controlled-input",
       "category": "React",
       "prompt": "Build a simple React component with an input field that displays whatever text the user types.",
@@ -440,6 +532,52 @@ export const randomTrainingChallenge = {
         {
           "question": "What should happen if the fetch fails?",
           "answer": "Add a .catch() handler, save error state, and render a helpful error message to the user."
+        }
+      ]
+    },
+    {
+      "id": "react-derived-filter-sort",
+      "category": "React",
+      "prompt": "Build a React component that filters products by search query and sorts them by price (asc/desc) using derived values during render without redundant state.",
+      "starterCode": "import { useState } from \"react\";\n\nconst products = [\n  { id: 1, name: \"Laptop\", price: 1200 },\n  { id: 2, name: \"Mouse\", price: 45 },\n  { id: 3, name: \"Monitor\", price: 320 },\n];\n\nexport default function ProductCatalog() {\n  // Write your solution here.\n  return null;\n}",
+      "hints": [
+        "Store only minimal state: query (string) and sortOrder (\"asc\" or \"desc\").",
+        "Derive visibleProducts directly during render instead of putting it in useState or useEffect.",
+        "Chain .filter(...) with .sort(...) so the original products array is never mutated.",
+        "Toggle sortOrder on button click and render visibleProducts with key={product.id}."
+      ],
+      "solution": "import { useState } from \"react\";\n\nconst products = [\n  { id: 1, name: \"Laptop\", price: 1200 },\n  { id: 2, name: \"Mouse\", price: 45 },\n  { id: 3, name: \"Monitor\", price: 320 },\n];\n\nexport default function ProductCatalog() {\n  const [query, setQuery] = useState(\"\");\n  const [sortOrder, setSortOrder] = useState(\"asc\");\n\n  const visibleProducts = products\n    .filter((product) =>\n      product.name.toLowerCase().includes(query.toLowerCase()),\n    )\n    .sort((a, b) =>\n      sortOrder === \"asc\" ? a.price - b.price : b.price - a.price,\n    );\n\n  return (\n    <div>\n      <input\n        value={query}\n        onChange={(event) => setQuery(event.target.value)}\n        placeholder=\"Search products\"\n      />\n      <button\n        onClick={() =>\n          setSortOrder((order) => (order === \"asc\" ? \"desc\" : \"asc\"))\n        }\n      >\n        Sort: {sortOrder}\n      </button>\n      <ul>\n        {visibleProducts.map((product) => (\n          <li key={product.id}>\n            {product.name} - ${product.price}\n          </li>\n        ))}\n      </ul>\n    </div>\n  );\n}",
+      "followUps": [
+        {
+          "question": "Why is it safe to call .sort() right after .filter() without copying again?",
+          "answer": "filter() already returns a brand-new array, so sorting its result does not mutate the original products array."
+        },
+        {
+          "question": "When would you wrap visibleProducts in useMemo?",
+          "answer": "Only when the list is large or the computation is measurably expensive, or when passing the array to a memoized child component."
+        }
+      ]
+    },
+    {
+      "id": "react-use-debounce-hook",
+      "category": "React",
+      "prompt": "Write a custom useDebounce(value, delay) React hook that returns a debounced value and cleans up its timer on value changes or unmount.",
+      "starterCode": "import { useEffect, useState } from \"react\";\n\nexport function useDebounce(value, delay = 300) {\n  // Write your solution here.\n}",
+      "hints": [
+        "Store debouncedValue in useState(value).",
+        "Use useEffect with [value, delay] in the dependency array.",
+        "Inside the effect, schedule setDebouncedValue(value) with setTimeout.",
+        "Return a cleanup function () => clearTimeout(timer) from useEffect, and return debouncedValue."
+      ],
+      "solution": "import { useEffect, useState } from \"react\";\n\nexport function useDebounce(value, delay = 300) {\n  const [debouncedValue, setDebouncedValue] = useState(value);\n\n  useEffect(() => {\n    const timer = setTimeout(() => {\n      setDebouncedValue(value);\n    }, delay);\n\n    return () => clearTimeout(timer);\n  }, [value, delay]);\n\n  return debouncedValue;\n}",
+      "followUps": [
+        {
+          "question": "Why is the cleanup function in useEffect essential?",
+          "answer": "It cancels the previous timer whenever value or delay changes before the timeout completes, and prevents setting state after unmount."
+        },
+        {
+          "question": "How is useDebounce typically used in a search component?",
+          "answer": "Bind the input directly to instant search state for snappy typing, and trigger API fetches from the debouncedValue."
         }
       ]
     },

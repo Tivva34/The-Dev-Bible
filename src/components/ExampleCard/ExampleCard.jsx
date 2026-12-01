@@ -8,6 +8,12 @@ import {
 import { challengeInterviewTranslations } from "../../data/challenges/i18n/challengeTranslations.js";
 import { hardcodedChallengeCommentsMap } from "../../data/challenges/i18n/codeCommentsMap.js";
 import { comprehensiveFollowUpDictionary } from "../../data/challenges/i18n/followUpDictionary.js";
+import {
+  toPracticeCodeComment,
+  toPracticeFollowUp,
+  toPracticePrompt,
+  toPracticeText,
+} from "../../data/i18n/practiceVoice.js";
 import "./ExampleCard.css";
 
 const defaultFollowUpQuestionsSv = [
@@ -982,8 +988,13 @@ function getVanillaHtmlSections(example, selectedFeatures) {
   );
 }
 
-export default function ExampleCard({ example, onBack }) {
-  const { language, t } = useTranslation();
+export default function ExampleCard({
+  example,
+  onBack,
+  isStudied = false,
+  onToggleStudied,
+}) {
+  const { language, mode, isPracticeMode, t } = useTranslation();
   const [selectedFeatures, setSelectedFeatures] = useState(
     defaultSelectedFeatures,
   );
@@ -1093,7 +1104,7 @@ export default function ExampleCard({ example, onBack }) {
   const usesFallbackStyling =
     !hasNativeStyling && selectedFeatures.includes("styling");
   const rawCodeSections = [
-    ...example.getCodeSections(selectedForExample, { language }),
+    ...example.getCodeSections(selectedForExample, { language, mode }),
     ...getVanillaHtmlSections(example, selectedFeatures),
   ];
   const cssFileName = getCssFileName(example, rawCodeSections);
@@ -1135,18 +1146,24 @@ export default function ExampleCard({ example, onBack }) {
     allFeatures,
   );
   const displayCodeSections = useMemo(() => {
-    if (language !== "en") return coloredCodeSections;
+    const langKey = language === "en" ? "en" : "sv";
+    if (!isPracticeMode && language !== "en") return coloredCodeSections;
     return coloredCodeSections.map((section) => {
       let code = section.code;
       if (!code) return section;
-      for (const [svComment, enComment] of Object.entries(hardcodedChallengeCommentsMap)) {
-        if (code.includes(svComment)) {
-          code = code.split(svComment).join(enComment);
+      if (language === "en") {
+        for (const [svComment, enComment] of Object.entries(hardcodedChallengeCommentsMap)) {
+          if (code.includes(svComment)) {
+            code = code.split(svComment).join(enComment);
+          }
         }
+      }
+      if (isPracticeMode) {
+        code = toPracticeCodeComment(code, langKey);
       }
       return { ...section, code };
     });
-  }, [coloredCodeSections, language]);
+  }, [coloredCodeSections, language, isPracticeMode]);
   const hasDefaultSelection =
     isDefaultFeatureSelection(selectedFeatures) &&
     selectedStyleAddons.length === 0 &&
@@ -1177,12 +1194,14 @@ export default function ExampleCard({ example, onBack }) {
         ? (latestFeatureI18n?.whatToSay?.[langKey] || latestFeature.getWhatToSay(selectedBeforeLatest))
         : (challengeI18n?.baseWhatToSay?.[langKey] || example.baseWhatToSay);
 
-  const whatToSay = rawWhatToSay;
+  const whatToSay = isPracticeMode
+    ? toPracticeText(rawWhatToSay, langKey)
+    : rawWhatToSay;
 
   const displayInterviewPrompt =
     challengeI18n?.interviewPrompt?.[langKey] || example.interviewPrompt;
 
-  const displayInterviewerText =
+  const rawInterviewerText =
     latestFeatureI18n?.interviewer?.[langKey] ||
     (latestFeature?.id === "html"
       ? htmlFeature.interviewer
@@ -1190,7 +1209,11 @@ export default function ExampleCard({ example, onBack }) {
       ? (isEn ? "Add basic styling to make the component cleaner and more readable." : stylingFeature.interviewer)
       : latestFeature?.interviewer || displayInterviewPrompt);
 
-  const displayCurrentGoal =
+  const displayInterviewerText = isPracticeMode
+    ? toPracticePrompt(rawInterviewerText, langKey)
+    : rawInterviewerText;
+
+  const rawCurrentGoal =
     stylingIsLatest && styleMode === "inline"
       ? t("inlineStyleGoal", "Apply styling directly to elements using inline styles.")
       : latestFeatureI18n?.goal?.[langKey] ||
@@ -1199,6 +1222,10 @@ export default function ExampleCard({ example, onBack }) {
           : latestFeature?.id === "styling"
           ? (isEn ? "Add class names and an accompanying CSS stylesheet." : stylingFeature.goal)
           : latestFeature?.goal || challengeI18n?.currentGoal?.[langKey] || example.currentGoal);
+
+  const displayCurrentGoal = isPracticeMode
+    ? toPracticeText(rawCurrentGoal, langKey)
+    : rawCurrentGoal;
 
   const visibleFollowUps = useMemo(() => {
     const defaultList = isEn ? defaultFollowUpQuestionsEn : defaultFollowUpQuestionsSv;
@@ -1222,32 +1249,37 @@ export default function ExampleCard({ example, onBack }) {
         index,
     );
 
-    if (!isEn) return merged;
+    const localizedFollowUps = !isEn
+      ? merged
+      : merged.map((item) => {
+          if (followUpDictionary[item.question]) {
+            return {
+              ...item,
+              question: followUpDictionary[item.question].q,
+              answer: followUpDictionary[item.question].a,
+            };
+          }
+          // Stable match for feature follow-ups: 'Vad är viktigast att tänka på när du lägger till X?' or 'Vad är viktigast när du lägger till X?'
+          const featureMatch = item.question.match(/(?:lägger till|att tänka på när du lägger till)\s+([^?]+)/i);
+          if (featureMatch) {
+            const rawFeatureName = featureMatch[1].trim();
+            const featureObj = allFeatures.find((f) => f.label.toLowerCase() === rawFeatureName.toLowerCase() || f.id.toLowerCase() === rawFeatureName.toLowerCase());
+            const featureI18n = challengeI18n?.features?.find((f) => f.id === featureObj?.id);
+            const translatedFeatureName = featureI18n?.label?.en || rawFeatureName;
+            return {
+              ...item,
+              question: `What is most critical when adding ${translatedFeatureName}?`,
+              answer: "I want requests, state management, and error handling to stay synchronized so users get accurate feedback without regressing earlier features.",
+            };
+          }
+          return item;
+        });
 
-    return merged.map((item) => {
-      if (followUpDictionary[item.question]) {
-        return {
-          ...item,
-          question: followUpDictionary[item.question].q,
-          answer: followUpDictionary[item.question].a,
-        };
-      }
-      // Stable match for feature follow-ups: 'Vad är viktigast att tänka på när du lägger till X?' or 'Vad är viktigast när du lägger till X?'
-      const featureMatch = item.question.match(/(?:lägger till|att tänka på när du lägger till)\s+([^?]+)/i);
-      if (featureMatch) {
-        const rawFeatureName = featureMatch[1].trim();
-        const featureObj = allFeatures.find((f) => f.label.toLowerCase() === rawFeatureName.toLowerCase() || f.id.toLowerCase() === rawFeatureName.toLowerCase());
-        const featureI18n = challengeI18n?.features?.find((f) => f.id === featureObj?.id);
-        const translatedFeatureName = featureI18n?.label?.en || rawFeatureName;
-        return {
-          ...item,
-          question: `What is most critical when adding ${translatedFeatureName}?`,
-          answer: "I want requests, state management, and error handling to stay synchronized so users get accurate feedback without regressing earlier features.",
-        };
-      }
-      return item;
-    });
-  }, [example, latestFeatureId, selectedFeatures, isEn, allFeatures, challengeI18n]);
+    if (!isPracticeMode) return localizedFollowUps;
+    return localizedFollowUps.map((item) =>
+      toPracticeFollowUp(item, isEn ? "en" : "sv"),
+    );
+  }, [example, latestFeatureId, selectedFeatures, isEn, isPracticeMode, allFeatures, challengeI18n]);
 
   return (
     <article className={codeFocus ? "example-detail code-focus" : "example-detail"}>
@@ -1319,8 +1351,28 @@ export default function ExampleCard({ example, onBack }) {
             onClick={() => setCodeFocus((current) => !current)}
             type="button"
           >
-            {codeFocus ? t("showInterview", "Show Interview") : t("codeFocus", "Code Focus")}
+            {codeFocus
+              ? isPracticeMode
+                ? t("showGuide", "Show Guide")
+                : t("showInterview", "Show Interview")
+              : t("codeFocus", "Code Focus")}
           </button>
+          {onToggleStudied && (
+            <button
+              className={
+                isStudied
+                  ? "study-toggle-button is-studied"
+                  : "study-toggle-button"
+              }
+              onClick={onToggleStudied}
+              aria-pressed={Boolean(isStudied)}
+              type="button"
+            >
+              {isStudied
+                ? t("studied", "Studied")
+                : t("markStudied", "Mark as studied")}
+            </button>
+          )}
           <p className="time-pill">{example.estimatedTime}</p>
         </div>
       </header>
@@ -1328,19 +1380,38 @@ export default function ExampleCard({ example, onBack }) {
       <div className="interview-layout">
         <aside className="controls-panel" aria-label={t("interviewAndRequirements", "Interview and requirements")}>
           {!codeFocus && (
-            <section className="conversation-panel" aria-label={t("interview", "Interview")}>
+            <section
+              className="conversation-panel"
+              aria-label={
+                isPracticeMode
+                  ? t("practiceBadgeLabel", "Study Guide")
+                  : t("interview", "Interview")
+              }
+            >
               <div className="interview-box interviewer">
-                <h2>{t("interviewerSays", "Interviewer says")}</h2>
+                <h2>
+                  {isPracticeMode
+                    ? t("practiceTaskLabel", "Task & Requirement")
+                    : t("interviewerSays", "Interviewer says")}
+                </h2>
                 <p>{displayInterviewerText}</p>
               </div>
 
               <div className="interview-box goal">
-                <h2>{t("currentGoal", "Current goal")}</h2>
+                <h2>
+                  {isPracticeMode
+                    ? t("practiceGoalLabel", "Concept Goal")
+                    : t("currentGoal", "Current goal")}
+                </h2>
                 <p>{displayCurrentGoal}</p>
               </div>
 
               <div className="interview-box thinking">
-                <h2>{t("howIThink", "My thought process")}</h2>
+                <h2>
+                  {isPracticeMode
+                    ? t("practiceHowItWorks", "How it works")
+                    : t("howIThink", "My thought process")}
+                </h2>
                 <p>{whatToSay}</p>
               </div>
             </section>
@@ -1395,7 +1466,11 @@ export default function ExampleCard({ example, onBack }) {
 
           {visibleFollowUps.length > 0 && (
             <section className="follow-up-panel">
-              <h2>{t("commonFollowUps", "Common follow-up questions")}</h2>
+              <h2>
+                {isPracticeMode
+                  ? t("practiceFollowUps", "Deep dive & concepts")
+                  : t("commonFollowUps", "Common follow-up questions")}
+              </h2>
               {visibleFollowUps.map((item) => {
                 const isMinimized = minimizedQuestions.includes(item.question);
                 const shortQuestion = getQuestionShortLabel(item.question, language);

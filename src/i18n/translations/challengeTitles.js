@@ -106,6 +106,11 @@ export const challengeTitleKeys = {
   "fundamentals-use-state": "titleFundamentalsUseState",
   "fundamentals-use-effect": "titleFundamentalsUseEffect",
   "fundamentals-fetch": "titleFundamentalsFetch",
+  "fundamentals-closures-scope": "titleFundamentalsClosuresScope",
+  "fundamentals-event-loop": "titleFundamentalsEventLoop",
+  "fundamentals-immutability": "titleFundamentalsImmutability",
+  "fundamentals-typescript": "titleFundamentalsTypeScript",
+  "fundamentals-big-o": "titleFundamentalsBigO",
 
   // Training & Live Lab
   "random-training": "titleRandomTraining",
@@ -150,6 +155,7 @@ export const difficultyKeys = {
   Preview: "previewBadge",
   Fullstack: "fullstackBadge",
   JavaScript: "jsBadge",
+  TypeScript: "tsBadge",
   React: "reactBadge",
 };
 

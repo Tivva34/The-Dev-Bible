@@ -265,5 +265,230 @@ export const fundamentalsExamples = [
         "code": "// loadProductsWithStatus.js\n// Here I also verify whether the server returned an error status.\nasync function loadProducts() {\n  const response = await fetch(\"/api/products\");\n\n// Here I throw an error if the response status is not successful.\n  if (!response.ok) {\n    throw new Error(\"Could not load products\");\n  }\n\n// Here I parse the data when the response is OK.\n  return response.json();\n}"
       }
     ]
+  },
+  {
+    "id": "fundamentals-closures-scope",
+    "type": "fundamental",
+    "title": "Closures & lexical scope",
+    "difficulty": "JavaScript",
+    "estimatedTime": "6 min",
+    "intro": "A closure is created when an inner function remembers variables from its outer lexical scope even after the outer function has finished executing. Closures power data privacy, factories, memoization, and React hooks.",
+    "keyPoints": [
+      "Lexical scope means variable access is determined by where code is written, not where it is called.",
+      "Closures let functions retain private state without exposing it to the global scope.",
+      "Factory functions use closures to create independent instances with isolated state.",
+      "Use let or const in loops so each iteration gets its own block-scoped binding."
+    ],
+    "followUps": [
+      {
+        "question": "How would you explain a closure in one sentence during an interview?",
+        "answer": "A closure is a function bundled together with references to its surrounding lexical environment, allowing it to access outer variables even after the outer function returns."
+      },
+      {
+        "question": "How do closures enable private state in JavaScript?",
+        "answer": "Variables declared inside a factory function cannot be read or mutated directly from outside; external code can only interact with them through the returned methods."
+      },
+      {
+        "question": "What causes a stale closure in React, and how do you fix it?",
+        "answer": "A callback or effect captures an outdated state or prop value from an earlier render. Fix it by listing the dependency in the dependency array or using a functional state update like setCount((prev) => prev + 1)."
+      }
+    ],
+    "codeSections": [
+      {
+        "id": "lexical-scope",
+        "feature": "feature-search",
+        "code": "// lexicalScope.js\n// Here outer defines a variable in its lexical scope.\nfunction createGreeter(greeting) {\n// Here the inner function remembers 'greeting' even after createGreeter returns.\n  return function greet(name) {\n    return `${greeting}, ${name}!`;\n  };\n}\n\n// Here each greeter closes over its own greeting value.\nconst sayHello = createGreeter(\"Hello\");\nconst sayHej = createGreeter(\"Hej\");\n\nconsole.log(sayHello(\"Alice\")); // \"Hello, Alice!\"\nconsole.log(sayHej(\"Sam\"));      // \"Hej, Sam!\""
+      },
+      {
+        "id": "closure-factory",
+        "feature": "feature-category",
+        "code": "// privateCounter.js\n// Here count is private and cannot be modified directly from outside.\nfunction createCounter(initialValue = 0) {\n  let count = initialValue;\n\n// Here the returned methods share access to the same closed-over count.\n  return {\n    increment() {\n      count += 1;\n      return count;\n    },\n    reset() {\n      count = initialValue;\n      return count;\n    },\n    getValue() {\n      return count;\n    },\n  };\n}\n\nconst counter = createCounter(10);\nconsole.log(counter.increment()); // 11\nconsole.log(counter.getValue());  // 11"
+      },
+      {
+        "id": "loop-closure-pitfall",
+        "feature": "feature-sort",
+        "code": "// loopClosure.js\n// Here using let creates a fresh block-scoped binding per iteration.\nfor (let i = 1; i <= 3; i += 1) {\n// Here each callback closes over its own value of i (1, 2, 3).\n  setTimeout(() => {\n    console.log(\"let:\", i);\n  }, i * 100);\n}\n\n// Note: With var, all callbacks would share one function-scoped i and log 4, 4, 4."
+      }
+    ]
+  },
+  {
+    "id": "fundamentals-event-loop",
+    "type": "fundamental",
+    "title": "Event loop & async queues",
+    "difficulty": "JavaScript",
+    "estimatedTime": "7 min",
+    "intro": "JavaScript runs on a single main thread using a call stack, a microtask queue, and a macrotask queue. Understanding how the event loop schedules work explains async execution order and prevents UI freezes.",
+    "keyPoints": [
+      "Synchronous code runs immediately to completion on the call stack.",
+      "Microtasks (Promise.then, catch, finally, queueMicrotask, await continuations) drain completely right after the call stack clears.",
+      "Macrotasks (setTimeout, setInterval, DOM events, I/O callbacks) run one per event loop turn after microtasks finish.",
+      "Use Promise.all or Promise.allSettled to run independent async operations concurrently."
+    ],
+    "followUps": [
+      {
+        "question": "Why does Promise.resolve().then(...) run before setTimeout(..., 0)?",
+        "answer": "Promise callbacks are queued as microtasks, whereas setTimeout schedules a macrotask. The event loop always empties the entire microtask queue before picking the next macrotask."
+      },
+      {
+        "question": "What happens if a microtask keeps scheduling more microtasks?",
+        "answer": "It starves the macrotask queue and blocks rendering, because the event loop will not move on to timers or browser paint until the microtask queue is empty."
+      },
+      {
+        "question": "When should you use Promise.allSettled instead of Promise.all?",
+        "answer": "Promise.all fails fast as soon as any single promise rejects. Use Promise.allSettled when you want all results regardless of whether some requests fail."
+      }
+    ],
+    "codeSections": [
+      {
+        "id": "execution-order",
+        "feature": "feature-search",
+        "code": "// eventLoopOrder.js\n// 1. Runs synchronously on the call stack.\nconsole.log(\"1: sync start\");\n\n// 4. Scheduled in the macrotask queue.\nsetTimeout(() => {\n  console.log(\"4: setTimeout (macrotask)\");\n}, 0);\n\n// 3. Scheduled in the microtask queue.\nPromise.resolve().then(() => {\n  console.log(\"3: Promise.then (microtask)\");\n});\n\n// 2. Runs synchronously before any queued task.\nconsole.log(\"2: sync end\");\n// Output order: 1, 2, 3, 4"
+      },
+      {
+        "id": "async-await-microtask",
+        "feature": "feature-category",
+        "code": "// asyncAwaitFlow.js\n// Here everything before the first await runs synchronously.\nasync function fetchProfile() {\n  console.log(\"A: inside async function\");\n\n// Here the function pauses and schedules the rest as a microtask.\n  const user = await Promise.resolve({ name: \"Alice\" });\n  console.log(\"C: resumed after await:\", user.name);\n}\n\nfetchProfile();\n// Here synchronous code continues while fetchProfile is suspended.\nconsole.log(\"B: after calling fetchProfile\");\n// Output order: A, B, C"
+      },
+      {
+        "id": "promise-combinators",
+        "feature": "feature-sort",
+        "code": "// parallelRequests.js\n// Here independent requests start at the same time instead of sequentially.\nasync function loadDashboard() {\n  const results = await Promise.allSettled([\n    fetch(\"/api/profile\").then((res) => res.json()),\n    fetch(\"/api/notifications\").then((res) => res.json()),\n  ]);\n\n// Here I inspect each settled outcome safely.\n  return results.map((result) =>\n    result.status === \"fulfilled\" ? result.value : null\n  );\n}"
+      }
+    ]
+  },
+  {
+    "id": "fundamentals-immutability",
+    "type": "fundamental",
+    "title": "Immutability & spread patterns",
+    "difficulty": "JavaScript",
+    "estimatedTime": "6 min",
+    "intro": "Immutable updates create new object or array references instead of mutating existing ones in place. Combined with destructuring and spread/rest syntax, this keeps state predictable and enables reliable change detection in React.",
+    "keyPoints": [
+      "Destructuring extracts properties or array elements concisely, with optional default values.",
+      "Spread (...) creates a shallow copy for non-mutating updates; rest (...) collects remaining items.",
+      "For arrays, prefer spread, filter, and map over mutating methods like push, splice, or sort in place.",
+      "Nested objects require copying each modified level or using structuredClone for a deep copy."
+    ],
+    "followUps": [
+      {
+        "question": "Why does immutability matter in React and state management?",
+        "answer": "React compares object and array references with Object.is to decide whether state changed. Mutating an existing reference hides the change and can prevent components from re-rendering."
+      },
+      {
+        "question": "What is the main pitfall of copying an object with the spread operator?",
+        "answer": "Spread only performs a shallow copy. Any nested objects or arrays still share the same reference as the original, so mutating a nested property mutates both."
+      },
+      {
+        "question": "When would you use structuredClone instead of object spread?",
+        "answer": "When you need a true deep clone of deeply nested data structures (including Maps, Sets, and Dates) without manually spreading every level."
+      }
+    ],
+    "codeSections": [
+      {
+        "id": "destructuring-rest",
+        "feature": "feature-search",
+        "code": "// destructuringRest.js\nconst user = { id: 1, name: \"Alice\", role: \"admin\", active: true };\n\n// Here I extract specific fields and collect the rest into a new object.\nconst { role = \"guest\", ...publicProfile } = user;\n\n// Here array destructuring grabs the first item and the remaining list.\nconst [firstTask, ...remainingTasks] = [\"Design\", \"Build\", \"Test\"];\n\nconsole.log(role, publicProfile);\nconsole.log(firstTask, remainingTasks);"
+      },
+      {
+        "id": "immutable-object-update",
+        "feature": "feature-category",
+        "code": "// immutableObject.js\nconst state = {\n  user: { name: \"Alice\", theme: \"light\" },\n  notifications: 2,\n};\n\n// Here I copy both the top-level state and the nested user object.\nconst nextState = {\n  ...state,\n  user: {\n    ...state.user,\n    theme: \"dark\",\n  },\n};\n\n// Here the original state remains unchanged.\nconsole.log(state.user.theme);     // \"light\"\nconsole.log(nextState.user.theme); // \"dark\""
+      },
+      {
+        "id": "immutable-array-crud",
+        "feature": "feature-sort",
+        "code": "// immutableArray.js\nconst todos = [\n  { id: 1, title: \"Write tests\", done: false },\n  { id: 2, title: \"Ship feature\", done: false },\n];\n\n// Here I add an item without mutating the original array.\nconst added = [...todos, { id: 3, title: \"Review PR\", done: false }];\n\n// Here I toggle one item immutably with map.\nconst toggled = added.map((todo) =>\n  todo.id === 1 ? { ...todo, done: !todo.done } : todo\n);\n\n// Here I remove an item immutably with filter.\nconst remaining = toggled.filter((todo) => todo.id !== 2);"
+      }
+    ]
+  },
+  {
+    "id": "fundamentals-typescript",
+    "type": "fundamental",
+    "title": "TypeScript essentials",
+    "difficulty": "TypeScript",
+    "estimatedTime": "7 min",
+    "intro": "TypeScript adds static type checking on top of JavaScript, catching bugs at compile time and documenting data contracts across components and APIs.",
+    "keyPoints": [
+      "Use interface for extendable object contracts and type for unions, primitives, and utility compositions.",
+      "Discriminated unions let TypeScript narrow state safely inside switch or if blocks.",
+      "Generics (<T>) preserve exact types in reusable functions, hooks, and API wrappers.",
+      "Prefer unknown over any so you are forced to narrow before using an untrusted value."
+    ],
+    "followUps": [
+      {
+        "question": "When do you choose interface over type (or vice versa)?",
+        "answer": "Both describe object shapes well, but interface supports declaration merging and extends cleanly for class/API contracts, while type is required for unions, intersections, mapped types, and primitives."
+      },
+      {
+        "question": "Why are discriminated unions so effective for UI state?",
+        "answer": "By tagging each state with a literal field like status: 'loading' | 'error' | 'success', TypeScript prevents impossible combinations like having both error and data at the same time."
+      },
+      {
+        "question": "What is the difference between unknown and any?",
+        "answer": "any disables type checking completely. unknown accepts any value, but TypeScript requires you to narrow its type (e.g. with typeof or a type guard) before accessing properties."
+      }
+    ],
+    "codeSections": [
+      {
+        "id": "interface-vs-type",
+        "feature": "feature-search",
+        "code": "// interfaceVsType.ts\n// Here interface defines a reusable object contract.\ninterface User {\n  id: string;\n  name: string;\n}\n\n// Here an interface can extend another cleanly.\ninterface AdminUser extends User {\n  permissions: string[];\n}\n\n// Here type defines a union of literal values.\ntype Role = \"viewer\" | \"editor\" | \"admin\";"
+      },
+      {
+        "id": "union-narrowing",
+        "feature": "feature-category",
+        "code": "// discriminatedUnion.ts\n// Here each branch has a distinct literal 'status' tag.\ntype RequestState<T> =\n  | { status: \"loading\" }\n  | { status: \"error\"; message: string }\n  | { status: \"success\"; data: T };\n\n// Here switch narrows the union so TypeScript knows exact fields.\nfunction renderState(state: RequestState<string[]>) {\n  switch (state.status) {\n    case \"loading\":\n      return \"Loading...\";\n    case \"error\":\n      return `Error: ${state.message}`;\n    case \"success\":\n      return `Loaded ${state.data.length} items`;\n  }\n}"
+      },
+      {
+        "id": "generics-pattern",
+        "feature": "feature-sort",
+        "code": "// generics.ts\n// Here <T> keeps the exact item type instead of falling back to any.\nfunction getFirstItem<T>(items: T[]): T | undefined {\n  return items[0];\n}\n\n// Here TypeScript infers number | undefined and string | undefined.\nconst firstNumber = getFirstItem([10, 20, 30]);\nconst firstName = getFirstItem([\"Alice\", \"Sam\"]);\n\n// Here a generic constraint ensures the object has an id field.\nfunction findById<T extends { id: string }>(items: T[], id: string) {\n  return items.find((item) => item.id === id);\n}"
+      }
+    ]
+  },
+  {
+    "id": "fundamentals-big-o",
+    "type": "fundamental",
+    "title": "Big-O & Map/Set lookups",
+    "difficulty": "JavaScript",
+    "estimatedTime": "6 min",
+    "intro": "Big-O notation describes how execution time or memory grows as input size scales. Switching from nested array loops to Map or Set lookups is one of the highest-impact performance improvements in interviews and real apps.",
+    "keyPoints": [
+      "O(1) is constant time (array index access, Map.get, Set.has).",
+      "O(n) is linear time (a single pass over an array with a loop, map, or filter).",
+      "O(n^2) is quadratic time (nested loops or calling .includes()/.find() inside a loop).",
+      "Pre-indexing an array into a Set or Map turns O(n * m) lookups into O(n + m)."
+    ],
+    "followUps": [
+      {
+        "question": "How do you spot an accidental O(n^2) bottleneck in JavaScript?",
+        "answer": "Look for array methods that scan linearly (like includes, indexOf, find, or filter) called inside another loop over a large list."
+      },
+      {
+        "question": "When should you use a Map instead of a plain object {}?",
+        "answer": "Use Map when keys are not strings (e.g. numbers or objects), when keys are added and deleted frequently, when you need reliable .size, or to avoid prototype key collisions."
+      },
+      {
+        "question": "What is the tradeoff when replacing nested loops with a Set or Map?",
+        "answer": "It is a space-time tradeoff: you use O(n) extra memory to store the Set or Map in exchange for reducing time complexity from O(n^2) down to O(n)."
+      }
+    ],
+    "codeSections": [
+      {
+        "id": "nested-vs-set",
+        "feature": "feature-search",
+        "code": "// setLookup.js\n// Slow O(n * m): calling .includes() scans selectedIds on every product.\n// const active = products.filter((p) => selectedIds.includes(p.id));\n\n// Fast O(n + m): build a Set once for O(1) membership checks.\nfunction getSelectedProducts(products, selectedIds) {\n  const selectedSet = new Set(selectedIds);\n\n// Here Set.has() checks membership in constant time.\n  return products.filter((product) => selectedSet.has(product.id));\n}"
+      },
+      {
+        "id": "map-index-lookup",
+        "feature": "feature-category",
+        "code": "// mapLookup.js\n// Here I index users by id once in O(n) time.\nfunction attachAuthors(posts, users) {\n  const usersById = new Map(users.map((user) => [user.id, user]));\n\n// Here each post resolves its author in O(1) instead of scanning users.\n  return posts.map((post) => ({\n    ...post,\n    author: usersById.get(post.authorId) ?? null,\n  }));\n}"
+      },
+      {
+        "id": "frequency-map",
+        "feature": "feature-sort",
+        "code": "// frequencyCounter.js\n// Here I count occurrences in a single O(n) pass using Map.\nfunction countByCategory(items) {\n  const counts = new Map();\n\n  for (const item of items) {\n    const current = counts.get(item.category) ?? 0;\n    counts.set(item.category, current + 1);\n  }\n\n  return counts;\n}"
+      }
+    ]
   }
 ];

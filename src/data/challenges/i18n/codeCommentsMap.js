@@ -347,7 +347,7 @@ export const hardcodedChallengeCommentsMap = {
   "// Här kontrollerar jag formuläret när användaren skickar det.": "// Here I validate form inputs upon submission.",
   "// Här kopplar jag klicket till samma count-värde.": "// Here I bind click events to update the count state.",
   "// Här loggar jag in användaren.": "// Here I authenticate the user.",
-  "// Här lägger jag till produkten i cart.": "// Here I add produkten i cart.",
+  "// Här lägger jag till produkten i cart.": "// Here I add the product to the cart.",
   "// Här läser jag sparade todos om de finns.": "// Here I retrieve persisted todos from storage if present.",
   "// Här låter jag användaren styra hur stort varje klick ska vara.": "// Here I let the user configure the step increment size per click.",
   "// Här renderar jag listan och statuslägena.": "// Here I render the list and status indicators.",
@@ -632,5 +632,9 @@ export const hardcodedChallengeCommentsMap = {
   "// Här behöver jag useState för det användaren kan styra.": "// Here I need useState for what the user can configure.",
   "// Sökningen påverkar vilken lista som sedan pagineras.": "// Search filtering determines which list is subsequently paginated.",
   "// Här behöver jag useState för att komma ihåg kundvagnen.": "// Here I need useState to persist shopping cart items.",
-  "// Totalen räknas från det som faktiskt ligger i cart.": "// Total price is derived directly from items in the cart."
+  "// Totalen räknas från det som faktiskt ligger i cart.": "// Total price is derived directly from items in the cart.",
+  "// Här importerar jag CSS-filen för komponentens utseende.": "// Here I import the CSS stylesheet for the component's styling.",
+  "// Här ger jag wrappern ett klassnamn som CSS-filen kan styla.": "// Here I assign a class name to the wrapper so the CSS file can style it.",
+  "// Här behåller jag JavaScript-logiken ren och stylar bara om resultatet visas i HTML.": "// Here I keep the JavaScript logic clean and only apply styling when rendered in HTML.",
+  "<!-- Här har jag elementen som JavaScript-koden hämtar med querySelector. -->": "<!-- Here I define the elements that the JavaScript code selects with querySelector. -->",
 };

@@ -66,7 +66,8 @@ export default {
 
   // Section category descriptions
   catDescCommonQuestions: "Questions commonly asked before or after the live coding session.",
-  catDescBackgroundProjects: "Structured templates for presenting background, technical choices, and project architecture.",
+  catDescBackgroundProjects:
+    "Add your own projects and use this page structure to keep your portfolio organized, map projects to questions, and filter by technologies and topics.",
   catDescLiveCoding: "Coding exercises where the interviewer introduces requirements incrementally.",
   catDescFullstackQuestions: "Questions on APIs, auth, validation, status codes, and frontend-to-backend communication.",
   catDescFullstackLiveCoding: "Challenges connecting frontend, API logic, and backend patterns step by step.",
@@ -85,6 +86,7 @@ export default {
   personalBadge: "Personal",
   fullstackBadge: "Fullstack",
   jsBadge: "JavaScript",
+  tsBadge: "TypeScript",
   reactBadge: "React",
 
   // Header controls & actions
@@ -267,6 +269,11 @@ export default {
   titleFundamentalsUseState: "useState",
   titleFundamentalsUseEffect: "useEffect",
   titleFundamentalsFetch: "Fetch async/await",
+  titleFundamentalsClosuresScope: "Closures & lexical scope",
+  titleFundamentalsEventLoop: "Event loop & async queues",
+  titleFundamentalsImmutability: "Immutability & spread patterns",
+  titleFundamentalsTypeScript: "TypeScript essentials",
+  titleFundamentalsBigO: "Big-O & Map/Set lookups",
 
   // Training & Live Lab
   titleRandomTraining: "Random challenge",
@@ -296,4 +303,57 @@ export default {
   titleLiveLabAngularForm: "Angular form",
   titleLiveLabAngularFilterList: "Angular filter list",
   titleLiveLabAngularTable: "Angular table",
+
+  // Start page & navigation
+  home: "Start",
+  homeEyebrow: "Open Source Technical Handbook",
+  homeSubtitle:
+    "Structured preparation for technical interviews, incremental live coding challenges, architecture discussions, and hands-on coding drills.",
+  homeSubtitlePractice:
+    "Clear textbook-style guides, worked code examples, concept explanations, and hands-on coding drills for learning programming.",
+  homeSelectTrack: "Choose a track",
+  homeSelectTrackDesc:
+    "Pick a focus area below or jump straight into a specific section.",
+  openTrack: "Open track",
+  allSections: "All sections",
+  itemsCount: "items",
+  tracksLabel: "Tracks",
+  exercisesLabel: "Modules & drills",
+  searchExercisesPlaceholder: "Filter by title...",
+  noMatchingExercises: "No exercises match your current filter.",
+  markStudied: "Mark as studied",
+  studied: "Studied",
+  progressLabel: "Progress",
+
+  // Perspective mode (Interview vs Practice)
+  modeLabel: "Perspective mode",
+  modeInterview: "Interview",
+  modePractice: "Practice",
+  modeInterviewHint: "Interview perspective: speak as a candidate",
+  modePracticeHint: "Textbook perspective: how concepts work",
+  practiceTaskLabel: "Task & Requirement",
+  practiceGoalLabel: "Concept Goal",
+  practiceHowItWorks: "How it works",
+  practiceFollowUps: "Deep dive & concepts",
+  showGuide: "Show Guide",
+  practiceBadgeLabel: "Study Guide",
+
+  // Custom projects & tech filter
+  addProject: "Add project",
+  cancelAddProject: "Cancel",
+  saveProject: "Save project",
+  deleteProject: "Delete",
+  customProjectBadge: "My project",
+  filterProjectsByTech: "Filter projects by technology",
+  projectNameLabel: "Project name",
+  projectNamePlaceholder: "e.g. Task Tracker API",
+  projectTypeLabel: "Project type",
+  projectTypePlaceholder: "e.g. Fullstack app",
+  projectTechLabel: "Technologies (comma separated)",
+  projectTechPlaceholder: "e.g. React, TypeScript, Node.js, PostgreSQL",
+  projectAboutLabel: "What the project does",
+  projectAboutPlaceholder: "Short summary of the problem solved and core features...",
+  projectAngleLabel: "Technical highlights / How to explain it",
+  projectAnglePlaceholder: "Key architectural decisions, trade-offs, and challenges...",
+  noMatchingProjects: "No projects match the selected technology.",
 };

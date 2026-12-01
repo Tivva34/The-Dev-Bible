@@ -14,6 +14,10 @@ import {
 } from "../../data/interview/questionFollowUps.en.js";
 import { getLocalizedInterviewQuestions } from "../../data/interview/interviewQuestions.js";
 import { getLocalizedFullstackQuestions } from "../../data/interview/fullstackQuestions.js";
+import {
+  toPracticeCodeComment,
+  toPracticeFollowUp,
+} from "../../data/i18n/practiceVoice.js";
 import "./QuestionCard.css";
 
 const filterOrder = [
@@ -205,34 +209,152 @@ function getFollowUps(entry, item, language = "en") {
   return uniqueFollowUps.slice(0, 4);
 }
 
-export default function QuestionCard({ item, onBack }) {
-  const { language, t } = useTranslation();
+const CUSTOM_PROJECTS_STORAGE_KEY = "dev-bible-custom-projects";
+
+function loadCustomProjects() {
+  try {
+    if (typeof window === "undefined" || !window.localStorage) return [];
+    const raw = window.localStorage.getItem(CUSTOM_PROJECTS_STORAGE_KEY);
+    const parsed = raw ? JSON.parse(raw) : [];
+    return Array.isArray(parsed) ? parsed : [];
+  } catch {
+    return [];
+  }
+}
+
+function saveCustomProjects(projects) {
+  try {
+    if (typeof window !== "undefined" && window.localStorage) {
+      window.localStorage.setItem(
+        CUSTOM_PROJECTS_STORAGE_KEY,
+        JSON.stringify(projects),
+      );
+    }
+  } catch {
+    // Ignore storage errors
+  }
+}
+
+export default function QuestionCard({
+  item,
+  onBack,
+  isStudied = false,
+  onToggleStudied,
+}) {
+  const { language, mode, isPracticeMode, t } = useTranslation();
   const [selectedProject, setSelectedProject] = useState({
     itemId: null,
     projectId: null,
   });
+  const [customProjects, setCustomProjects] = useState(loadCustomProjects);
+  const [projectTechFilter, setProjectTechFilter] = useState("all");
+  const [showAddProjectForm, setShowAddProjectForm] = useState(false);
+  const [projectDraft, setProjectDraft] = useState({
+    name: "",
+    type: "",
+    technologies: "",
+    about: "",
+    interviewAngle: "",
+  });
   const [questionFilter, setQuestionFilter] = useState("all");
   const [openQuestionIndex, setOpenQuestionIndex] = useState(null);
 
-  // Retrieve fully localized dataset matching active language
+  // Retrieve fully localized dataset matching active language and mode
   const localizedItem = useMemo(() => {
-    const iq = getLocalizedInterviewQuestions(language);
-    const fq = getLocalizedFullstackQuestions(language);
+    const iq = getLocalizedInterviewQuestions(language, mode);
+    const fq = getLocalizedFullstackQuestions(language, mode);
 
     const match =
       Object.values(iq).find((set) => set.id === item.id) ||
       Object.values(fq).find((set) => set.id === item.id);
 
     return match || item;
-  }, [item, language]);
+  }, [item, language, mode]);
+
+  const allProjects = useMemo(() => {
+    if (!localizedItem.projects) return null;
+    return [...customProjects, ...localizedItem.projects];
+  }, [localizedItem.projects, customProjects]);
+
+  const availableProjectTechs = useMemo(() => {
+    if (!allProjects) return [];
+    const techSet = new Set();
+    for (const project of allProjects) {
+      for (const tech of project.technologies || []) {
+        const cleaned = tech.trim();
+        if (cleaned) techSet.add(cleaned);
+      }
+    }
+    return ["all", ...Array.from(techSet)];
+  }, [allProjects]);
+
+  const activeProjectTechFilter = availableProjectTechs.includes(
+    projectTechFilter,
+  )
+    ? projectTechFilter
+    : "all";
+
+  const visibleProjects = useMemo(() => {
+    if (!allProjects) return [];
+    if (activeProjectTechFilter === "all") return allProjects;
+    return allProjects.filter((project) =>
+      (project.technologies || []).some(
+        (tech) => tech.trim() === activeProjectTechFilter,
+      ),
+    );
+  }, [allProjects, activeProjectTechFilter]);
 
   const selectedProjectId =
     selectedProject.itemId === localizedItem.id
       ? selectedProject.projectId
       : null;
-  const activeProject = localizedItem.projects?.find(
+  const activeProject = allProjects?.find(
     (project) => project.id === selectedProjectId,
   );
+
+  function handleAddProjectSubmit(event) {
+    event.preventDefault();
+    const name = projectDraft.name.trim();
+    if (!name) return;
+
+    const technologies = projectDraft.technologies
+      .split(",")
+      .map((entry) => entry.trim())
+      .filter(Boolean);
+
+    const newProject = {
+      id: `custom-${Date.now()}`,
+      isCustom: true,
+      name,
+      type: projectDraft.type.trim() || t("customProjectBadge", "My project"),
+      technologies: technologies.length > 0 ? technologies : ["JavaScript"],
+      about: projectDraft.about.trim() || name,
+      interviewAngle: projectDraft.interviewAngle.trim() || projectDraft.about.trim() || name,
+    };
+
+    const updated = [newProject, ...customProjects];
+    setCustomProjects(updated);
+    saveCustomProjects(updated);
+    setSelectedProject({ itemId: localizedItem.id, projectId: newProject.id });
+    setProjectTechFilter("all");
+    setShowAddProjectForm(false);
+    setProjectDraft({
+      name: "",
+      type: "",
+      technologies: "",
+      about: "",
+      interviewAngle: "",
+    });
+  }
+
+  function handleDeleteCustomProject(projectId) {
+    const updated = customProjects.filter((project) => project.id !== projectId);
+    setCustomProjects(updated);
+    saveCustomProjects(updated);
+    if (selectedProjectId === projectId) {
+      setSelectedProject({ itemId: localizedItem.id, projectId: null });
+    }
+  }
 
   const questionsWithTags = useMemo(
     () =>
@@ -296,82 +418,276 @@ export default function QuestionCard({ item, onBack }) {
           </h1>
         </div>
 
-        <p className="time-pill">{localizedItem.estimatedTime}</p>
+        <div className="detail-header-actions">
+          {onToggleStudied && (
+            <button
+              className={
+                isStudied
+                  ? "study-toggle-button is-studied"
+                  : "study-toggle-button"
+              }
+              onClick={onToggleStudied}
+              aria-pressed={Boolean(isStudied)}
+              type="button"
+            >
+              {isStudied
+                ? t("studied", "Studied")
+                : t("markStudied", "Mark as studied")}
+            </button>
+          )}
+          <p className="time-pill">{localizedItem.estimatedTime}</p>
+        </div>
       </header>
 
       {localizedItem.intro && (
-        <section className="question-intro-banner">
+        <section className="question-intro">
           <p>{localizedItem.intro}</p>
         </section>
       )}
 
-      {localizedItem.projects ? (
+      {allProjects ? (
         <section
-          className="repo-projects"
+          className="repo-projects-wrapper"
           aria-label={t("projectsFromGithub", "Projects from GitHub")}
         >
-          <div className="project-picker">
-            {localizedItem.projects.map((project) => (
-              <button
-                className={
-                  selectedProjectId === project.id
-                    ? "project-tab is-active"
-                    : "project-tab"
-                }
-                key={project.id}
-                onClick={() => {
-                  setSelectedProject((currentProject) => ({
-                    itemId: localizedItem.id,
-                    projectId:
-                      currentProject.itemId === localizedItem.id &&
-                      currentProject.projectId === project.id
-                        ? null
-                        : project.id,
-                  }));
-                }}
-                type="button"
-              >
-                {project.name}
-              </button>
-            ))}
+          <div className="project-controls-bar">
+            <div
+              className="project-tech-filter"
+              aria-label={t("filterProjectsByTech", "Filter projects by technology")}
+            >
+              {availableProjectTechs.map((tech) => (
+                <button
+                  key={tech}
+                  type="button"
+                  className={
+                    activeProjectTechFilter === tech
+                      ? "question-filter-button is-active"
+                      : "question-filter-button"
+                  }
+                  onClick={() => setProjectTechFilter(tech)}
+                >
+                  {tech === "all" ? t("all", "All") : tech}
+                </button>
+              ))}
+            </div>
+
+            <button
+              type="button"
+              className={
+                showAddProjectForm
+                  ? "project-add-toggle is-active"
+                  : "project-add-toggle"
+              }
+              onClick={() => setShowAddProjectForm((current) => !current)}
+            >
+              {showAddProjectForm
+                ? t("cancelAddProject", "Cancel")
+                : t("addProject", "Add project")}
+            </button>
           </div>
 
-          <div className="project-detail">
-            {activeProject ? (
-              <>
-                <div className="project-detail-header">
-                  <div>
-                    <p className="eyebrow">{t("project", "Project")}</p>
-                    <h2>{activeProject.name}</h2>
-                  </div>
-                  <p className="project-type">{activeProject.type}</p>
-                </div>
+          {showAddProjectForm && (
+            <form className="custom-project-form" onSubmit={handleAddProjectSubmit}>
+              <div className="custom-project-form-grid">
+                <label className="custom-project-field">
+                  <span>{t("projectNameLabel", "Project name")}</span>
+                  <input
+                    type="text"
+                    required
+                    value={projectDraft.name}
+                    onChange={(event) =>
+                      setProjectDraft((prev) => ({
+                        ...prev,
+                        name: event.target.value,
+                      }))
+                    }
+                    placeholder={t(
+                      "projectNamePlaceholder",
+                      "e.g. Task Tracker API",
+                    )}
+                  />
+                </label>
 
-                <div className="tech-list">
-                  {activeProject.technologies.map((technology) => (
-                    <span key={technology}>{technology}</span>
-                  ))}
-                </div>
+                <label className="custom-project-field">
+                  <span>{t("projectTypeLabel", "Project type")}</span>
+                  <input
+                    type="text"
+                    value={projectDraft.type}
+                    onChange={(event) =>
+                      setProjectDraft((prev) => ({
+                        ...prev,
+                        type: event.target.value,
+                      }))
+                    }
+                    placeholder={t(
+                      "projectTypePlaceholder",
+                      "e.g. Fullstack app",
+                    )}
+                  />
+                </label>
+              </div>
 
-                <div className="project-copy">
-                  <div>
-                    <h3>{t("aboutProject", "About the project")}</h3>
-                    <p>{activeProject.about}</p>
+              <label className="custom-project-field">
+                <span>{t("projectTechLabel", "Technologies (comma separated)")}</span>
+                <input
+                  type="text"
+                  value={projectDraft.technologies}
+                  onChange={(event) =>
+                    setProjectDraft((prev) => ({
+                      ...prev,
+                      technologies: event.target.value,
+                    }))
+                  }
+                  placeholder={t(
+                    "projectTechPlaceholder",
+                    "e.g. React, TypeScript, Node.js, PostgreSQL",
+                  )}
+                />
+              </label>
+
+              <label className="custom-project-field">
+                <span>{t("projectAboutLabel", "What the project does")}</span>
+                <textarea
+                  rows={2}
+                  value={projectDraft.about}
+                  onChange={(event) =>
+                    setProjectDraft((prev) => ({
+                      ...prev,
+                      about: event.target.value,
+                    }))
+                  }
+                  placeholder={t(
+                    "projectAboutPlaceholder",
+                    "Short summary of the problem solved and core features...",
+                  )}
+                />
+              </label>
+
+              <label className="custom-project-field">
+                <span>
+                  {t(
+                    "projectAngleLabel",
+                    "Technical highlights / How to explain it",
+                  )}
+                </span>
+                <textarea
+                  rows={2}
+                  value={projectDraft.interviewAngle}
+                  onChange={(event) =>
+                    setProjectDraft((prev) => ({
+                      ...prev,
+                      interviewAngle: event.target.value,
+                    }))
+                  }
+                  placeholder={t(
+                    "projectAnglePlaceholder",
+                    "Key architectural decisions, trade-offs, and challenges...",
+                  )}
+                />
+              </label>
+
+              <div className="custom-project-form-actions">
+                <button type="submit" className="custom-project-save">
+                  {t("saveProject", "Save project")}
+                </button>
+              </div>
+            </form>
+          )}
+
+          <div className="repo-projects">
+            <div className="project-picker">
+              {visibleProjects.length === 0 ? (
+                <p className="project-empty">
+                  {t(
+                    "noMatchingProjects",
+                    "No projects match the selected technology.",
+                  )}
+                </p>
+              ) : (
+                visibleProjects.map((project) => (
+                  <button
+                    className={
+                      selectedProjectId === project.id
+                        ? "project-tab is-active"
+                        : "project-tab"
+                    }
+                    key={project.id}
+                    onClick={() => {
+                      setSelectedProject((currentProject) => ({
+                        itemId: localizedItem.id,
+                        projectId:
+                          currentProject.itemId === localizedItem.id &&
+                          currentProject.projectId === project.id
+                            ? null
+                            : project.id,
+                      }));
+                    }}
+                    type="button"
+                  >
+                    {project.name}
+                  </button>
+                ))
+              )}
+            </div>
+
+            <div className="project-detail">
+              {activeProject ? (
+                <>
+                  <div className="project-detail-header">
+                    <div>
+                      <p className="eyebrow">
+                        {activeProject.isCustom
+                          ? t("customProjectBadge", "My project")
+                          : t("project", "Project")}
+                      </p>
+                      <h2>{activeProject.name}</h2>
+                    </div>
+                    <div className="project-detail-meta">
+                      <p className="project-type">{activeProject.type}</p>
+                      {activeProject.isCustom && (
+                        <button
+                          type="button"
+                          className="project-delete-button"
+                          onClick={() =>
+                            handleDeleteCustomProject(activeProject.id)
+                          }
+                        >
+                          {t("deleteProject", "Delete")}
+                        </button>
+                      )}
+                    </div>
                   </div>
-                  <div>
-                    <h3>{t("inInterviewSay", "In an interview I can say")}</h3>
-                    <p>{activeProject.interviewAngle}</p>
+
+                  <div className="tech-list">
+                    {activeProject.technologies.map((technology) => (
+                      <span key={technology}>{technology}</span>
+                    ))}
                   </div>
-                </div>
-              </>
-            ) : (
-              <p className="project-empty">
-                {t(
-                  "selectProjectPrompt",
-                  "Select a project to view technologies and interview explanation.",
-                )}
-              </p>
-            )}
+
+                  <div className="project-copy">
+                    <div>
+                      <h3>{t("aboutProject", "About the project")}</h3>
+                      <p>{activeProject.about}</p>
+                    </div>
+                    <div>
+                      <h3>
+                        {isPracticeMode
+                          ? t("practiceHowItWorks", "How it works")
+                          : t("inInterviewSay", "In an interview I can say")}
+                      </h3>
+                      <p>{activeProject.interviewAngle}</p>
+                    </div>
+                  </div>
+                </>
+              ) : (
+                <p className="project-empty">
+                  {t(
+                    "selectProjectPrompt",
+                    "Select a project to view technologies and interview explanation.",
+                  )}
+                </p>
+              )}
+            </div>
           </div>
         </section>
       ) : null}
@@ -414,7 +730,17 @@ export default function QuestionCard({ item, onBack }) {
       >
         {visibleQuestions.map((entry) => {
           const isOpen = openQuestionIndex === entry.index;
-          const followUps = getFollowUps(entry, localizedItem, language);
+          const rawFollowUps =
+            isPracticeMode && entry.followUps?.length > 0
+              ? entry.followUps.slice(0, 4)
+              : getFollowUps(entry, localizedItem, language);
+          const followUps = isPracticeMode && !(entry.followUps?.length > 0)
+            ? rawFollowUps.map((f) => toPracticeFollowUp(f, language))
+            : rawFollowUps;
+          const displayCode =
+            entry.code && isPracticeMode
+              ? toPracticeCodeComment(entry.code, language)
+              : entry.code;
 
           return (
             <article
@@ -435,7 +761,9 @@ export default function QuestionCard({ item, onBack }) {
                 <span>
                   {isOpen
                     ? t("close", "Close")
-                    : t("followUps", "Follow-up questions")}
+                    : isPracticeMode
+                      ? t("practiceFollowUps", "Deep dive & concepts")
+                      : t("followUps", "Follow-up questions")}
                 </span>
               </div>
               <div className="question-tags">
@@ -447,9 +775,9 @@ export default function QuestionCard({ item, onBack }) {
 
               {isOpen && (
                 <div className="follow-up-answers">
-                  {entry.code && (
+                  {displayCode && (
                     <pre className="question-code-block">
-                      <code>{entry.code}</code>
+                      <code>{displayCode}</code>
                     </pre>
                   )}
 

@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { useTranslation } from "../../i18n/index.js";
 import {
   challengeTitleKeys,
@@ -471,28 +472,141 @@ function isLiveLabExerciseSection(section) {
   );
 }
 
+const categoryDescTranslationKeys = {
+  "Common Interview Questions": "catDescCommonQuestions",
+  "Background & Project Presentation": "catDescBackgroundProjects",
+  "Live Coding Challenges": "catDescLiveCoding",
+  "Fullstack Interview Questions": "catDescFullstackQuestions",
+  "Fullstack Live Coding": "catDescFullstackLiveCoding",
+  "Architecture & System Design": "catDescProjectsArchitecture",
+  "Practice Mode": "catDescTrainingMode",
+  "Code Fundamentals": "catDescCodeFundamentals",
+  "Random Exercise": "catDescRandomExercise",
+  "Live Tab Exercises": "catDescLiveTabExercises",
+};
+
+const layoutDescriptionKeys = {
+  frontend: "layoutDescFrontend",
+  fullstack: "layoutDescFullstack",
+  training: "layoutDescTraining",
+  liveLab: "layoutDescLiveLab",
+};
+
 export default function ExampleList({
   activeLayout,
+  activeSection = "all",
   activeFilter,
   activeFramework,
   layoutOptions,
   sections,
+  onBackHome,
+  onSectionChange,
   onFilterChange,
   onFrameworkChange,
-  onLayoutChange,
   onSelect,
+  isStudied = () => false,
 }) {
   const { t } = useTranslation();
+  const [searchQuery, setSearchQuery] = useState("");
+  const currentLayout = layoutOptions[activeLayout];
+  const layoutDescKey = layoutDescriptionKeys[activeLayout];
+  const layoutDesc = layoutDescKey
+    ? t(layoutDescKey, currentLayout?.description || "")
+    : currentLayout?.description || "";
+
+  const visibleSections =
+    activeSection === "all"
+      ? sections
+      : sections.filter((section) => section.category === activeSection);
+
+  const normalizedQuery = searchQuery.trim().toLowerCase();
+
   return (
-    <section className="example-list" aria-label={t("selectInterview", "Select interview")}>
-      {sections.map((section, sectionIndex) => {
+    <section
+      className="example-list"
+      aria-label={t("selectInterview", "Select interview")}
+    >
+      <header className="track-header">
+        <div className="track-header-top">
+          {onBackHome && (
+            <button
+              type="button"
+              className="breadcrumb-back"
+              onClick={onBackHome}
+            >
+              {t("home", "Start")}
+            </button>
+          )}
+          <span className="breadcrumb-sep" aria-hidden="true">
+            /
+          </span>
+          <span className="breadcrumb-current">
+            {t(activeLayout, currentLayout?.label || activeLayout)}
+          </span>
+        </div>
+
+        <div className="track-header-copy">
+          <h1>{t(activeLayout, currentLayout?.label || activeLayout)}</h1>
+          {layoutDesc && <p>{layoutDesc}</p>}
+        </div>
+
+        {sections.length > 1 && onSectionChange && (
+          <div
+            className="section-tabs"
+            role="tablist"
+            aria-label={t("chooseTrack", "Select interview track")}
+          >
+            <button
+              type="button"
+              role="tab"
+              aria-selected={activeSection === "all"}
+              className={
+                activeSection === "all"
+                  ? "section-tab is-active"
+                  : "section-tab"
+              }
+              onClick={() => onSectionChange("all")}
+            >
+              <span>{t("allSections", "All sections")}</span>
+            </button>
+
+            {sections.map((section) => {
+              const catKey = categoryTranslationKeys[section.category];
+              const catLabel = catKey
+                ? t(catKey, section.category)
+                : section.category;
+              const isSelected = activeSection === section.category;
+
+              return (
+                <button
+                  key={section.category}
+                  type="button"
+                  role="tab"
+                  aria-selected={isSelected}
+                  className={
+                    isSelected ? "section-tab is-active" : "section-tab"
+                  }
+                  onClick={() => onSectionChange(section.category)}
+                >
+                  <span>{catLabel}</span>
+                  <span className="section-tab-count">
+                    {section.items.length}
+                  </span>
+                </button>
+              );
+            })}
+          </div>
+        )}
+      </header>
+
+      {visibleSections.map((section) => {
         const liveCodingSection = isLiveCodingSection(section);
         const liveLabExerciseSection = isLiveLabExerciseSection(section);
         const activeFrameworkFilters = liveLabExerciseSection
           ? liveLabFrameworkFilters
           : frameworkFilters;
-        const availableFrameworks = activeFrameworkFilters.filter(
-          (filter) => section.items.some(filter.matches),
+        const availableFrameworks = activeFrameworkFilters.filter((filter) =>
+          section.items.some(filter.matches),
         );
         const selectedFramework = availableFrameworks.some(
           (filter) => filter.id === activeFramework,
@@ -503,9 +617,10 @@ export default function ExampleList({
           activeFrameworkFilters.find(
             (filter) => filter.id === selectedFramework,
           ) ?? activeFrameworkFilters[0];
-        const frameworkItems = liveCodingSection || liveLabExerciseSection
-          ? section.items.filter(activeFrameworkConfig.matches)
-          : section.items;
+        const frameworkItems =
+          liveCodingSection || liveLabExerciseSection
+            ? section.items.filter(activeFrameworkConfig.matches)
+            : section.items;
         const availableFilters = liveCodingFilters.filter(
           (filter) =>
             filter.id === "all" || frameworkItems.some(filter.matches),
@@ -518,22 +633,75 @@ export default function ExampleList({
         const activeFilterConfig =
           liveCodingFilters.find((filter) => filter.id === selectedFilter) ??
           liveCodingFilters[0];
-        const visibleItems = liveCodingSection
+        const filteredByTopic = liveCodingSection
           ? frameworkItems.filter(activeFilterConfig.matches)
           : liveLabExerciseSection
             ? frameworkItems
-          : section.items;
+            : section.items;
+
+        const visibleItems =
+          liveCodingSection && normalizedQuery
+            ? filteredByTopic.filter((example) => {
+                const titleKey = challengeTitleKeys[example.id];
+                const displayTitle = titleKey
+                  ? t(titleKey, example.title)
+                  : example.title;
+                return (
+                  displayTitle.toLowerCase().includes(normalizedQuery) ||
+                  (example.title || "").toLowerCase().includes(normalizedQuery)
+                );
+              })
+            : filteredByTopic;
+
+        const descKey = categoryDescTranslationKeys[section.category];
+        const sectionDesc = descKey
+          ? t(descKey, section.description)
+          : section.description;
 
         return (
           <section className="category-section" key={section.category}>
             <div className="category-header-row">
               <div className="category-header">
-                <h2>{t(categoryTranslationKeys[section.category] || section.category, section.category)}</h2>
+                <div className="category-title-line">
+                  <h2>
+                    {t(
+                      categoryTranslationKeys[section.category] ||
+                        section.category,
+                      section.category,
+                    )}
+                  </h2>
+                  <span className="category-count">{visibleItems.length}</span>
+                </div>
+                {sectionDesc && <p>{sectionDesc}</p>}
               </div>
 
-              {(liveCodingSection || liveLabExerciseSection) && (
-                <div className="live-filter-stack">
-                  <div className="framework-filter-tags" aria-label={t("filterTech", "Filter technology")}>
+              {liveCodingSection && (
+                <div className="category-search">
+                  <input
+                    type="search"
+                    className="category-search-input"
+                    value={searchQuery}
+                    onChange={(event) => setSearchQuery(event.target.value)}
+                    placeholder={t(
+                      "searchExercisesPlaceholder",
+                      "Filter by title...",
+                    )}
+                    aria-label={t(
+                      "searchExercisesPlaceholder",
+                      "Filter by title...",
+                    )}
+                  />
+                </div>
+              )}
+            </div>
+
+            {(liveCodingSection || liveLabExerciseSection) && (
+              <div className="live-filter-toolbar">
+                {availableFrameworks.length > 0 && (
+                  <div
+                    className="framework-filter-tags"
+                    aria-label={t("filterTech", "Filter technology")}
+                  >
                     {availableFrameworks.map((filter) => (
                       <button
                         className={
@@ -552,77 +720,91 @@ export default function ExampleList({
                       </button>
                     ))}
                   </div>
+                )}
 
-                  {liveCodingSection && (
-                    <div className="live-filter-tags" aria-label={t("filterTasks", "Filter exercises")}>
-                      {availableFilters.map((filter) => {
-                        const translationKey = filterTranslationKeys[filter.id];
-                        const label = translationKey ? t(translationKey, filter.label) : filter.label;
-
-                        return (
-                          <button
-                            className={
-                              selectedFilter === filter.id
-                                ? "live-filter-tag is-active"
-                                : "live-filter-tag"
-                            }
-                            key={filter.id}
-                            onClick={() => onFilterChange(filter.id)}
-                            type="button"
-                          >
-                            {label}
-                          </button>
-                        );
-                      })}
-                    </div>
-                  )}
-                </div>
-              )}
-
-              {sectionIndex === 0 && (
-                <div className="layout-switcher" aria-label={t("chooseTrack", "Select interview track")}>
-                  {Object.entries(layoutOptions).map(([layoutId, layout]) => (
-                    <button
-                      className={
-                        activeLayout === layoutId
-                          ? "layout-option is-active"
-                          : "layout-option"
-                      }
-                      key={layoutId}
-                      onClick={() => onLayoutChange(layoutId)}
-                      type="button"
-                    >
-                      {t(layoutId, layout.label)}
-                    </button>
-                  ))}
-                </div>
-              )}
-            </div>
-
-            <div className="challenge-grid">
-              {visibleItems.map((example, index) => {
-                const titleKey = challengeTitleKeys[example.id];
-                const displayTitle = titleKey ? t(titleKey, example.title) : example.title;
-                const difficultyKey = difficultyKeys[example.difficulty];
-                const displayDifficulty = difficultyKey ? t(difficultyKey, example.difficulty) : example.difficulty;
-
-                return (
-                  <button
-                    key={example.id || example.title}
-                    className="example-title-button"
-                    onClick={() => onSelect(example)}
+                {liveCodingSection && availableFilters.length > 1 && (
+                  <div
+                    className="live-filter-tags"
+                    aria-label={t("filterTasks", "Filter exercises")}
                   >
-                    <span className="challenge-index">{index + 1}</span>
-                    <span className="challenge-copy">
-                      <strong>{displayTitle}</strong>
-                      <small>
-                        {displayDifficulty} · {example.estimatedTime}
-                      </small>
-                    </span>
-                  </button>
-                );
-              })}
-            </div>
+                    {availableFilters.map((filter) => {
+                      const translationKey = filterTranslationKeys[filter.id];
+                      const label = translationKey
+                        ? t(translationKey, filter.label)
+                        : filter.label;
+
+                      return (
+                        <button
+                          className={
+                            selectedFilter === filter.id
+                              ? "live-filter-tag is-active"
+                              : "live-filter-tag"
+                          }
+                          key={filter.id}
+                          onClick={() => onFilterChange(filter.id)}
+                          type="button"
+                        >
+                          {label}
+                        </button>
+                      );
+                    })}
+                  </div>
+                )}
+              </div>
+            )}
+
+            {visibleItems.length === 0 ? (
+              <p className="empty-filter-state">
+                {t(
+                  "noMatchingExercises",
+                  "No exercises match your current filter.",
+                )}
+              </p>
+            ) : (
+              <div className="challenge-grid">
+                {visibleItems.map((example, index) => {
+                  const titleKey = challengeTitleKeys[example.id];
+                  const displayTitle = titleKey
+                    ? t(titleKey, example.title)
+                    : example.title;
+                  const difficultyKey = difficultyKeys[example.difficulty];
+                  const displayDifficulty = difficultyKey
+                    ? t(difficultyKey, example.difficulty)
+                    : example.difficulty;
+                  const studied = Boolean(isStudied(example.id));
+
+                  return (
+                    <button
+                      key={example.id || example.title}
+                      type="button"
+                      className={
+                        studied
+                          ? "example-title-button is-studied"
+                          : "example-title-button"
+                      }
+                      onClick={() => onSelect(example)}
+                    >
+                      <span className="challenge-index">
+                        {String(index + 1).padStart(2, "0")}
+                      </span>
+                      <span className="challenge-copy">
+                        <strong>{displayTitle}</strong>
+                        <span className="challenge-meta">
+                          <small>
+                            {displayDifficulty} · {example.estimatedTime}
+                          </small>
+                          {studied && (
+                            <span className="challenge-studied-tag">
+                              {t("studied", "Studied")}
+                            </span>
+                          )}
+                        </span>
+                      </span>
+                    </button>
+                  );
+                })}
+              </div>
+            )}
           </section>
         );
       })}

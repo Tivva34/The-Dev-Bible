@@ -1,6 +1,9 @@
 import { useState } from "react";
 import "./App.css";
 import { exampleLayouts } from "./data/examples";
+import { useTranslation } from "./i18n/index.js";
+import { useStudyProgress } from "./hooks/useStudyProgress";
+import StartPage from "./components/StartPage/StartPage";
 import ExampleList from "./components/ExampleList/ExampleList";
 import ExampleCard from "./components/ExampleCard/ExampleCard";
 import FundamentalCard from "./components/FundamentalCard/FundamentalCard";
@@ -8,63 +11,158 @@ import LiveLabCard from "./components/LiveLabCard/LiveLabCard";
 import QuestionCard from "./components/QuestionCard/QuestionCard";
 import TrainingCard from "./components/TrainingCard/TrainingCard";
 import LanguageToggle from "./components/LanguageToggle/LanguageToggle";
+import ModeToggle from "./components/ModeToggle/ModeToggle";
+import BrandLogo from "./components/BrandLogo/BrandLogo";
 
 export default function App() {
+  const { t } = useTranslation();
+  const { studiedIds, isStudied, toggleStudied, studiedCount } =
+    useStudyProgress();
+  const [activeView, setActiveView] = useState("home");
   const [selectedExample, setSelectedExample] = useState(null);
   const [activeLayout, setActiveLayout] = useState("frontend");
+  const [activeSection, setActiveSection] = useState("all");
   const [activeLiveCodingFilter, setActiveLiveCodingFilter] = useState("all");
   const [activeFramework, setActiveFramework] = useState("react");
   const currentLayout = exampleLayouts[activeLayout];
 
+  function goHome() {
+    setSelectedExample(null);
+    setActiveView("home");
+  }
+
+  function handleSelectTrack(layoutId, sectionCategory = "all") {
+    setSelectedExample(null);
+    setActiveLayout(layoutId);
+    setActiveSection(sectionCategory);
+    setActiveLiveCodingFilter("all");
+    setActiveView("track");
+  }
+
+  function handleLayoutChange(layoutId) {
+    setActiveLayout(layoutId);
+    setActiveSection("all");
+    setActiveLiveCodingFilter("all");
+    setSelectedExample(null);
+    setActiveView("track");
+  }
+
   return (
-    <main className="app">
+    <div className="app-shell">
       <header className="app-top-bar">
-        <div className="app-top-bar-brand" onClick={() => setSelectedExample(null)}>
-          <span className="app-top-title">The Dev Bible</span>
-        </div>
-        <div className="app-top-bar-actions">
-          <LanguageToggle />
+        <div className="app-top-bar-inner">
+          <button
+            type="button"
+            className="app-brand"
+            onClick={goHome}
+            aria-label="The Dev Bible - Start"
+          >
+            <BrandLogo size={28} className="app-brand-logo" />
+            <span className="app-top-title">The Dev Bible</span>
+          </button>
+
+          <nav
+            className="app-top-nav"
+            aria-label={t("chooseTrack", "Select interview track")}
+          >
+            <button
+              type="button"
+              className={
+                activeView === "home" && !selectedExample
+                  ? "app-nav-link is-active"
+                  : "app-nav-link"
+              }
+              onClick={goHome}
+            >
+              {t("home", "Start")}
+            </button>
+            {Object.entries(exampleLayouts).map(([layoutId, layout]) => (
+              <button
+                key={layoutId}
+                type="button"
+                className={
+                  activeView === "track" && activeLayout === layoutId
+                    ? "app-nav-link is-active"
+                    : "app-nav-link"
+                }
+                onClick={() => handleLayoutChange(layoutId)}
+              >
+                {t(layoutId, layout.label)}
+              </button>
+            ))}
+          </nav>
+
+          <div className="app-top-bar-actions">
+            <ModeToggle />
+            <LanguageToggle />
+          </div>
         </div>
       </header>
 
-      {!selectedExample ? (
-        <ExampleList
-          activeLayout={activeLayout}
-          activeFilter={activeLiveCodingFilter}
-          activeFramework={activeFramework}
-          layoutOptions={exampleLayouts}
-          sections={currentLayout.sections}
-          onFilterChange={setActiveLiveCodingFilter}
-          onFrameworkChange={setActiveFramework}
-          onLayoutChange={setActiveLayout}
-          onSelect={setSelectedExample}
-        />
-      ) : selectedExample.type === "training" ? (
-        <TrainingCard
-          item={selectedExample}
-          onBack={() => setSelectedExample(null)}
-        />
-      ) : selectedExample.type === "fundamental" ? (
-        <FundamentalCard
-          item={selectedExample}
-          onBack={() => setSelectedExample(null)}
-        />
-      ) : selectedExample.type === "live-lab" ? (
-        <LiveLabCard
-          item={selectedExample}
-          onBack={() => setSelectedExample(null)}
-        />
-      ) : selectedExample.type === "questions" ? (
-        <QuestionCard
-          item={selectedExample}
-          onBack={() => setSelectedExample(null)}
-        />
-      ) : (
-        <ExampleCard
-          example={selectedExample}
-          onBack={() => setSelectedExample(null)}
-        />
-      )}
-    </main>
+      <main className="app">
+        {selectedExample ? (
+          selectedExample.type === "training" ? (
+            <TrainingCard
+              item={selectedExample}
+              onBack={() => setSelectedExample(null)}
+              isStudied={isStudied(selectedExample.id)}
+              onToggleStudied={() => toggleStudied(selectedExample.id)}
+            />
+          ) : selectedExample.type === "fundamental" ? (
+            <FundamentalCard
+              item={selectedExample}
+              onBack={() => setSelectedExample(null)}
+              isStudied={isStudied(selectedExample.id)}
+              onToggleStudied={() => toggleStudied(selectedExample.id)}
+            />
+          ) : selectedExample.type === "live-lab" ? (
+            <LiveLabCard
+              item={selectedExample}
+              onBack={() => setSelectedExample(null)}
+              isStudied={isStudied(selectedExample.id)}
+              onToggleStudied={() => toggleStudied(selectedExample.id)}
+            />
+          ) : selectedExample.type === "questions" ? (
+            <QuestionCard
+              item={selectedExample}
+              onBack={() => setSelectedExample(null)}
+              isStudied={isStudied(selectedExample.id)}
+              onToggleStudied={() => toggleStudied(selectedExample.id)}
+            />
+          ) : (
+            <ExampleCard
+              example={selectedExample}
+              onBack={() => setSelectedExample(null)}
+              isStudied={isStudied(selectedExample.id)}
+              onToggleStudied={() => toggleStudied(selectedExample.id)}
+            />
+          )
+        ) : activeView === "home" ? (
+          <StartPage
+            layoutOptions={exampleLayouts}
+            onSelectTrack={handleSelectTrack}
+            isStudied={isStudied}
+            studiedCount={studiedCount}
+            studiedIds={studiedIds}
+          />
+        ) : (
+          <ExampleList
+            activeLayout={activeLayout}
+            activeSection={activeSection}
+            activeFilter={activeLiveCodingFilter}
+            activeFramework={activeFramework}
+            layoutOptions={exampleLayouts}
+            sections={currentLayout.sections}
+            onBackHome={goHome}
+            onSectionChange={setActiveSection}
+            onFilterChange={setActiveLiveCodingFilter}
+            onFrameworkChange={setActiveFramework}
+            onLayoutChange={handleLayoutChange}
+            onSelect={setSelectedExample}
+            isStudied={isStudied}
+          />
+        )}
+      </main>
+    </div>
   );
 }

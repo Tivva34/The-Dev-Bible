@@ -110,8 +110,13 @@ function getDraftValue({ draft, challenge, field }, language = "en") {
   return draft[field] ?? getChallengeField(challenge, field, language);
 }
 
-export default function LiveLabCard({ item, onBack }) {
-  const { language, t } = useTranslation();
+export default function LiveLabCard({
+  item,
+  onBack,
+  isStudied = false,
+  onToggleStudied,
+}) {
+  const { language, isPracticeMode, t } = useTranslation();
   const localizedItem = useMemo(() => {
     return getLocalizedLiveLab(language);
   }, [language]);
@@ -300,6 +305,22 @@ export default function LiveLabCard({ item, onBack }) {
             </div>
 
             <div className="live-lab-header-actions">
+              {onToggleStudied && (
+                <button
+                  className={
+                    isStudied
+                      ? "study-toggle-button is-studied"
+                      : "study-toggle-button"
+                  }
+                  onClick={onToggleStudied}
+                  aria-pressed={Boolean(isStudied)}
+                  type="button"
+                >
+                  {isStudied
+                    ? t("studied", "Studied")
+                    : t("markStudied", "Mark as studied")}
+                </button>
+              )}
               <p className="time-pill">{item.estimatedTime}</p>
               <button
                 className="live-lab-collapse-button"
@@ -358,7 +379,11 @@ export default function LiveLabCard({ item, onBack }) {
                     {currentFilteredIndex + 1} {t("of", "of")} {filteredChallenges.length}
                   </span>
                 </div>
-                <h2>{t("task", "Task")}</h2>
+                <h2>
+                  {isPracticeMode
+                    ? t("practiceTaskLabel", "Task & Requirement")
+                    : t("task", "Task")}
+                </h2>
                 <p>{currentChallenge.prompt}</p>
               </section>
             </div>

@@ -597,6 +597,178 @@ search("react");`,
       ],
     },
     {
+      id: "debounce-with-cancel",
+      category: "JavaScript",
+      prompt:
+        "Skriv en debounce-funktion som fördröjer callbacken och även har en .cancel()-metod för att avbryta en väntande timer.",
+      starterCode: `function createDebounce(fn, delay) {
+  // Skriv din lösning här.
+}`,
+      hints: [
+        "Spara timeoutId i en closure så att varje anrop delar samma timer.",
+        "Skapa en inre funktion debounced(...args) som rensar förra timern och startar en ny setTimeout.",
+        "Lägg till en cancel-metod direkt på funktionen: debounced.cancel = () => { ... }.",
+        "Anropa clearTimeout(timeoutId) inuti cancel och returnera debounced.",
+      ],
+      solution: `function createDebounce(fn, delay) {
+  let timeoutId = null;
+
+  function debounced(...args) {
+    clearTimeout(timeoutId);
+    timeoutId = setTimeout(() => {
+      fn(...args);
+    }, delay);
+  }
+
+  debounced.cancel = () => {
+    clearTimeout(timeoutId);
+  };
+
+  return debounced;
+}`,
+      followUps: [
+        {
+          question: "Varför är en .cancel()-metod användbar i riktiga appar?",
+          answer:
+            "Den låter dig avbryta väntande anrop när en komponent unmountas eller användaren navigerar bort, vilket förhindrar minnesläckor och inaktuella uppdateringar.",
+        },
+        {
+          question: "Hur kan man lägga en metod direkt på en funktion i JavaScript?",
+          answer:
+            "Funktioner är first-class objects i JavaScript, så de kan ha egna properties och metoder precis som vanliga objekt.",
+        },
+      ],
+    },
+    {
+      id: "group-by-key",
+      category: "JavaScript",
+      prompt:
+        "Skriv en återanvändbar funktion groupBy(items, key) med reduce som grupperar en array av objekt efter valfri property.",
+      starterCode: `const users = [
+  { id: 1, name: "Alice", role: "admin" },
+  { id: 2, name: "Bob", role: "editor" },
+  { id: 3, name: "Sara", role: "admin" },
+];
+
+function groupBy(items, key) {
+  // Skriv din lösning här.
+}`,
+      hints: [
+        "Använd items.reduce((groups, item) => ..., {}) för att bygga det grupperade objektet.",
+        "Läs den dynamiska propertyn med hakparenteser: const groupKey = item[key].",
+        "Om groups[groupKey] inte finns än, initiera den till en tom array [].",
+        "Pusha in objektet i groups[groupKey] och returnera groups.",
+      ],
+      solution: `const users = [
+  { id: 1, name: "Alice", role: "admin" },
+  { id: 2, name: "Bob", role: "editor" },
+  { id: 3, name: "Sara", role: "admin" },
+];
+
+function groupBy(items, key) {
+  return items.reduce((groups, item) => {
+    const groupKey = item[key];
+
+    if (!groups[groupKey]) {
+      groups[groupKey] = [];
+    }
+
+    groups[groupKey].push(item);
+    return groups;
+  }, {});
+}`,
+      followUps: [
+        {
+          question: "Varför använder man item[key] istället för item.key?",
+          answer:
+            "Punktnotation letar efter en property som bokstavligen heter 'key', medan hakparenteser läser värdet på parametern key dynamiskt.",
+        },
+        {
+          question: "Hur kan du göra groupBy ännu mer flexibel?",
+          answer:
+            "Genom att låta den ta emot antingen ett fältnamn eller en funktion som räknar ut gruppnyckeln.",
+        },
+      ],
+    },
+    {
+      id: "safe-fetch-json",
+      category: "JavaScript",
+      prompt:
+        "Skriv en async-funktion fetchJson(url) som kontrollerar response.ok, kastar ett tydligt fel vid HTTP-fel och returnerar parsad JSON.",
+      starterCode: `async function fetchJson(url) {
+  // Skriv din lösning här.
+}`,
+      hints: [
+        "Invänta fetch(url) för att få Response-objektet.",
+        "Kontrollera if (!response.ok) innan du anropar response.json().",
+        "Kasta ett nytt Error som innehåller response.status när anropet misslyckas.",
+        "Returnera response.json() när svaret är okej.",
+      ],
+      solution: `async function fetchJson(url) {
+  const response = await fetch(url);
+
+  if (!response.ok) {
+    throw new Error(\`Request failed with status \${response.status}\`);
+  }
+
+  return response.json();
+}`,
+      followUps: [
+        {
+          question: "Varför räcker det inte med try/catch runt fetch utan att kolla response.ok?",
+          answer:
+            "fetch rejectar bara vid nätverksfel; HTTP-svar som 404 eller 500 resolvar ändå promisen men med response.ok satt till false.",
+        },
+        {
+          question: "Hur kan du lägga till stöd för att avbryta ett pågående anrop?",
+          answer:
+            "Ta emot ett options-objekt (med en AbortController-signal) och skicka vidare det till fetch(url, options).",
+        },
+      ],
+    },
+    {
+      id: "unique-flattened-values",
+      category: "JavaScript",
+      prompt:
+        "Skriv en funktion som plattar till en nästlad array med taggar och returnerar en array med unika värden med hjälp av Set.",
+      starterCode: `const tagGroups = [
+  ["react", "js"],
+  ["css", "react"],
+  ["js", "html"],
+];
+
+function getUniqueTags(groups) {
+  // Skriv din lösning här.
+}`,
+      hints: [
+        "Platta först till de nästlade arrayerna med groups.flat().",
+        "Skicka den plattade arrayen till new Set(...) för att ta bort dubbletter.",
+        "Gör om ditt Set till en vanlig array med spread [...set] eller Array.from(set).",
+        "Exempel: return [...new Set(groups.flat())];",
+      ],
+      solution: `const tagGroups = [
+  ["react", "js"],
+  ["css", "react"],
+  ["js", "html"],
+];
+
+function getUniqueTags(groups) {
+  return [...new Set(groups.flat())];
+}`,
+      followUps: [
+        {
+          question: "Behåller Set ordningen på värdena?",
+          answer:
+            "Ja, Set i JavaScript behåller insättningsordningen, så varje tagg hamnar i den ordning den dök upp först.",
+        },
+        {
+          question: "Vad gör du om arrayen är nästlad i fler än en nivå?",
+          answer:
+            "Skicka Infinity till flat: groups.flat(Infinity) plattar till alla nivåer.",
+        },
+      ],
+    },
+    {
       id: "react-controlled-input",
       category: "React",
       prompt:
@@ -1002,6 +1174,130 @@ export default function Users() {
           question: "Vad saknas för produktion?",
           answer:
             "Jag hade lagt till error state, response.ok och eventuellt abort om komponenten försvinner.",
+        },
+      ],
+    },
+    {
+      id: "react-derived-filter-sort",
+      category: "React",
+      prompt:
+        "Bygg en React-komponent som filtrerar produkter på söktext och sorterar dem efter pris (stigande/fallande) med härledda värden utan onödigt state.",
+      starterCode: `import { useState } from "react";
+
+const products = [
+  { id: 1, name: "Laptop", price: 1200 },
+  { id: 2, name: "Mouse", price: 45 },
+  { id: 3, name: "Monitor", price: 320 },
+];
+
+export default function ProductCatalog() {
+  // Skriv din lösning här.
+  return null;
+}`,
+      hints: [
+        "Spara bara minimalt state: query (sträng) och sortOrder (\"asc\" eller \"desc\").",
+        "Räkna ut visibleProducts direkt i renderingen istället för att spara listan i useState eller useEffect.",
+        "Kedja .filter(...) och .sort(...) så att original-arrayen products aldrig muteras.",
+        "Växla sortOrder vid knappklick och rendera visibleProducts med key={product.id}.",
+      ],
+      solution: `import { useState } from "react";
+
+const products = [
+  { id: 1, name: "Laptop", price: 1200 },
+  { id: 2, name: "Mouse", price: 45 },
+  { id: 3, name: "Monitor", price: 320 },
+];
+
+export default function ProductCatalog() {
+  const [query, setQuery] = useState("");
+  const [sortOrder, setSortOrder] = useState("asc");
+
+  const visibleProducts = products
+    .filter((product) =>
+      product.name.toLowerCase().includes(query.toLowerCase()),
+    )
+    .sort((a, b) =>
+      sortOrder === "asc" ? a.price - b.price : b.price - a.price,
+    );
+
+  return (
+    <div>
+      <input
+        value={query}
+        onChange={(event) => setQuery(event.target.value)}
+        placeholder="Search products"
+      />
+      <button
+        onClick={() =>
+          setSortOrder((order) => (order === "asc" ? "desc" : "asc"))
+        }
+      >
+        Sort: {sortOrder}
+      </button>
+      <ul>
+        {visibleProducts.map((product) => (
+          <li key={product.id}>
+            {product.name} - \${product.price}
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}`,
+      followUps: [
+        {
+          question: "Varför är det säkert att anropa .sort() direkt efter .filter() utan att kopiera arrayen igen?",
+          answer:
+            "filter() returnerar redan en helt ny array, så sort() muterar bara den nya listan och lämnar products orörd.",
+        },
+        {
+          question: "När är det värt att linda in visibleProducts i useMemo?",
+          answer:
+            "Först när listan är stor, beräkningen är märkbart tung eller när arrayen skickas vidare till en memoizerad barnkomponent.",
+        },
+      ],
+    },
+    {
+      id: "react-use-debounce-hook",
+      category: "React",
+      prompt:
+        "Skriv en egen React-hook useDebounce(value, delay) som returnerar ett fördröjt värde och rensar sin timer när värdet ändras eller komponenten unmountas.",
+      starterCode: `import { useEffect, useState } from "react";
+
+export function useDebounce(value, delay = 300) {
+  // Skriv din lösning här.
+}`,
+      hints: [
+        "Spara debouncedValue i useState(value).",
+        "Använd useEffect med [value, delay] i dependency-arrayen.",
+        "Starta en setTimeout inuti effekten som anropar setDebouncedValue(value).",
+        "Returnera en cleanup-funktion () => clearTimeout(timer) från useEffect, och returnera debouncedValue.",
+      ],
+      solution: `import { useEffect, useState } from "react";
+
+export function useDebounce(value, delay = 300) {
+  const [debouncedValue, setDebouncedValue] = useState(value);
+
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      setDebouncedValue(value);
+    }, delay);
+
+    return () => clearTimeout(timer);
+  }, [value, delay]);
+
+  return debouncedValue;
+}`,
+      followUps: [
+        {
+          question: "Varför är cleanup-funktionen i useEffect så viktig?",
+          answer:
+            "Den avbryter föregående timer när value eller delay ändras innan tiden gått ut, och förhindrar state-uppdateringar efter unmount.",
+        },
+        {
+          question: "Hur används useDebounce oftast i en sökkomponent?",
+          answer:
+            "Inputfältet kopplas till vanligt state så skrivandet känns direkt, medan API-anropet triggas av debouncedValue.",
         },
       ],
     },
