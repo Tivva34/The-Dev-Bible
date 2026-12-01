@@ -3,7 +3,7 @@ import { hardcodedChallengeCommentsMap } from "../i18n/codeCommentsMap.js";
 import {
   toPracticeCodeComment,
   toPracticeText,
-} from "../../i18n/practiceVoice.js";
+} from "../../../i18n/practiceVoice.js";
 /**
  * snippetChallengeBuilder.js
  * Generates snippet-based challenges with full bilingual support (SV / EN)

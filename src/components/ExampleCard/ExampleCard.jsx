@@ -13,7 +13,7 @@ import {
   toPracticeFollowUp,
   toPracticePrompt,
   toPracticeText,
-} from "../../data/i18n/practiceVoice.js";
+} from "../../i18n/practiceVoice.js";
 import "./ExampleCard.css";
 
 const defaultFollowUpQuestionsSv = [

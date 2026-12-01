@@ -9,7 +9,7 @@ import { getLocalizedFundamentals } from "../../data/practice/fundamentals.js";
 import {
   toPracticeCodeComment,
   toPracticeFollowUp,
-} from "../../data/i18n/practiceVoice.js";
+} from "../../i18n/practiceVoice.js";
 import "./FundamentalCard.css";
 
 export default function FundamentalCard({

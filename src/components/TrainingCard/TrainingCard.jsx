@@ -9,7 +9,7 @@ import {
   toPracticeCodeComment,
   toPracticeFollowUp,
   toPracticePrompt,
-} from "../../data/i18n/practiceVoice.js";
+} from "../../i18n/practiceVoice.js";
 import "./TrainingCard.css";
 
 function getRandomIndex(length, previousIndex) {

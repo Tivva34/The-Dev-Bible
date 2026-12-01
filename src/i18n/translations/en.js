@@ -356,4 +356,6 @@ export default {
   projectAngleLabel: "Technical highlights / How to explain it",
   projectAnglePlaceholder: "Key architectural decisions, trade-offs, and challenges...",
   noMatchingProjects: "No projects match the selected technology.",
+  footerPrivacyNote:
+    "No tracking, no backend. Study progress and custom projects stay locally in your browser (localStorage). Hosted on GitHub Pages.",
 };

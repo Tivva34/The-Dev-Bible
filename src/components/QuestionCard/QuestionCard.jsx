@@ -17,7 +17,7 @@ import { getLocalizedFullstackQuestions } from "../../data/interview/fullstackQu
 import {
   toPracticeCodeComment,
   toPracticeFollowUp,
-} from "../../data/i18n/practiceVoice.js";
+} from "../../i18n/practiceVoice.js";
 import "./QuestionCard.css";
 
 const filterOrder = [

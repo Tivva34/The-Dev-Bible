@@ -356,4 +356,6 @@ export default {
   projectAngleLabel: "Tekniska val / Så förklarar du projektet",
   projectAnglePlaceholder: "Viktiga arkitekturval, avvägningar och lärdomar...",
   noMatchingProjects: "Inga projekt matchar vald teknik.",
+  footerPrivacyNote:
+    "Ingen spårning, ingen backend. Studieframsteg och egna projekt sparas lokalt i din webbläsare (localStorage). Hostad på GitHub Pages.",
 };

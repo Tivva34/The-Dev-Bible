@@ -171,6 +171,28 @@ export default function App() {
           />
         )}
       </main>
+
+      <footer className="app-footer">
+        <div className="app-footer-inner">
+          <p className="app-footer-note">
+            {t(
+              "footerPrivacyNote",
+              "No tracking, no backend. Study progress and custom projects stay locally in your browser (localStorage). Hosted on GitHub Pages.",
+            )}
+          </p>
+          <div className="app-footer-meta">
+            <a
+              href="https://github.com/Tivva34/The-Dev-Bible"
+              target="_blank"
+              rel="noreferrer"
+            >
+              GitHub
+            </a>
+            <span aria-hidden="true">·</span>
+            <span>MIT / CC BY-NC 4.0</span>
+          </div>
+        </div>
+      </footer>
     </div>
   );
 }

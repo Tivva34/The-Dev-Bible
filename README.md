@@ -54,7 +54,7 @@ The Dev Bible supports all three without requiring external servers, databases, 
 - **Custom Portfolio Projects & Tech Filtering**: Add and organize your own projects locally under GitHub Project Archetypes and filter projects by technology stack.
 - **Isolated Iframe Sandbox**: Code executes safely inside a client-side sandboxed iframe (`sandbox="allow-scripts"`).
 - **Responsive Design**: Built for desktop, tablet, and mobile viewports with clean keyboard focus states and reduced-motion support.
-- **Zero Backend Required**: Runs 100% client-side with instant startup and automatic GitHub Pages deployment.
+- **Zero Backend & Privacy-First**: No tracking, no backend, and self-hosted fonts (`Inter` and `JetBrains Mono`). Study progress and custom projects stay locally in your browser (`localStorage`). Hosted on GitHub Pages.
 
 ---
 
@@ -132,7 +132,6 @@ The-Dev-Bible/
     │   ├── ExampleCard/         # Step-by-step live coding walkthrough (Interview / Practice)
     │   ├── ExampleList/         # Track view with section tabs, search, and framework filters
     │   ├── FundamentalCard/     # Code fundamentals reference cards
-    │   ├── Hero/                # Legacy banner component
     │   ├── IntroSplash/         # Launch intro animation with reduced-motion support
     │   ├── LanguageToggle/      # Bilingual English/Swedish switch
     │   ├── LiveLabCard/         # Interactive coding sandbox with live iframe preview
@@ -142,8 +141,6 @@ The-Dev-Bible/
     │   └── TrainingCard/        # Coding drills with progressive hints and solution check
     ├── data/
     │   ├── examples.js          # Track and section layout definitions
-    │   ├── i18n/
-    │   │   └── practiceVoice.js # Perspective adapter for Practice Mode text and comments
     │   ├── interview/           # Technical and architectural Q&A decks (EN & SV)
     │   │   ├── fullstackQuestions.js
     │   │   ├── interviewQuestions.js
@@ -162,7 +159,7 @@ The-Dev-Bible/
     │       ├── vue/             # Vue composition and component challenges (e.g. vueComponents.js, vueAdvanced.js)
     │       ├── helpers/         # Builders and challenge helpers (e.g. snippetChallengeBuilder.js)
     │       └── i18n/            # Translations, comments, and follow-up dictionaries (e.g. challengeTranslations.js)
-    └── i18n/                    # Localization context, mode state, and UI dictionaries
+    └── i18n/                    # Localization context, mode state, practiceVoice.js, and UI dictionaries
 ```
 
 ---
