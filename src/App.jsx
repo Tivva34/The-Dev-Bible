@@ -1,8 +1,9 @@
-import { useState } from "react";
+import { useCallback, useState } from "react";
 import "./App.css";
 import { exampleLayouts } from "./data/examples";
 import { useTranslation } from "./i18n/index.js";
 import { useStudyProgress } from "./hooks/useStudyProgress";
+import IntroSplash from "./components/IntroSplash/IntroSplash";
 import StartPage from "./components/StartPage/StartPage";
 import ExampleList from "./components/ExampleList/ExampleList";
 import ExampleCard from "./components/ExampleCard/ExampleCard";
@@ -18,6 +19,7 @@ export default function App() {
   const { t } = useTranslation();
   const { studiedIds, isStudied, toggleStudied, studiedCount } =
     useStudyProgress();
+  const [showIntro, setShowIntro] = useState(true);
   const [activeView, setActiveView] = useState("home");
   const [selectedExample, setSelectedExample] = useState(null);
   const [activeLayout, setActiveLayout] = useState("frontend");
@@ -25,6 +27,10 @@ export default function App() {
   const [activeLiveCodingFilter, setActiveLiveCodingFilter] = useState("all");
   const [activeFramework, setActiveFramework] = useState("react");
   const currentLayout = exampleLayouts[activeLayout];
+
+  const handleIntroComplete = useCallback(() => {
+    setShowIntro(false);
+  }, []);
 
   function goHome() {
     setSelectedExample(null);
@@ -49,6 +55,7 @@ export default function App() {
 
   return (
     <div className="app-shell">
+      {showIntro && <IntroSplash onComplete={handleIntroComplete} />}
       <header className="app-top-bar">
         <div className="app-top-bar-inner">
           <button
